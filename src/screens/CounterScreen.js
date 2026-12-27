@@ -71,7 +71,7 @@ const DenominationRow = ({ denomination, currency, quantity, onQuantity, keyPref
 });
 
 export const CounterScreen = () => {
-    const [currency, setCurrency] = useState('al-cambio-counter-currency', 'USD');
+    const [currency, setCurrency] = useState('al-cambio-counter-currency', 'CUP');
     const [resetKey, setResetKey] = useState('al-cambio-counter-reset', 0);
     const [totalText, setTotalText] = useState('al-cambio-total', '0.00 USD');
 
@@ -112,10 +112,10 @@ export const CounterScreen = () => {
         flex: 1,
         // The photo and its dark overlay are the real surface in both themes;
         // the fill behind them is the same dark tone so contrast is stable.
-        backgroundColor: colors.landingBg,
-        bgImage:
-            'linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ' +
-            'url("./src/assets/banknotes/banco-rere-20.jpg")',
+        // Frosted glass that follows the theme: white mist in light mode, dark mist in dark mode
+        bgColor: colors.glass,
+        bgImage: `linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ${colors.glass.startsWith('rgba(255') ? 'url("./src/assets/backgrounds/light-bg.jpg")' : 'url("./src/assets/backgrounds/dark-bg.jpg")'}`,
+        backdropFilter: 'blur(24px)',
         bgSize: 'cover',
         bgPosition: 'center',
         bgRepeat: 'no-repeat',
@@ -131,8 +131,8 @@ export const CounterScreen = () => {
                     child: Row({
                         justify: 'space-between',
                         children: [
-                            Text({ text: 'Contador', size: 24, weight: 'bold', color: colors.landingOnDark }),
-                            Text({ text: 'Efectivo', size: 14, color: colors.landingOnDarkSoft })
+                            Text({ text: 'Contador', size: 24, weight: 'bold', color: colors.text }),
+                            Text({ text: 'Efectivo', size: 14, color: colors.text })
                         ]
                     })
                 }),
@@ -214,7 +214,7 @@ export const CounterScreen = () => {
                 Text({
                     text: 'Las denominaciones cambian según la moneda. En CUP se omiten valores que no son notas o monedas habituales.',
                     size: 12,
-                    color: colors.landingOnDarkSoft
+                    color: colors.text
                 })
             ]
         })

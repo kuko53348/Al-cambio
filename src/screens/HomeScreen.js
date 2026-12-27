@@ -327,10 +327,10 @@ export const HomeScreen = () => {
         flex: 1,
         // The photo and its dark overlay are the real surface in both themes;
         // the fill behind them is the same dark tone so contrast is stable.
-        backgroundColor: colors.landingBg,
-        bgImage:
-            'linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ' +
-            'url("./src/assets/banknotes/banco-rere-20.jpg")',
+        // Frosted glass that follows the theme: white mist in light mode, dark mist in dark mode
+        bgColor: colors.glass,
+        bgImage: `linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ${colors.glass.startsWith('rgba(255') ? 'url("./src/assets/backgrounds/light-bg.jpg")' : 'url("./src/assets/backgrounds/dark-bg.jpg")'}`,
+        backdropFilter: 'blur(24px)',
         bgSize: 'cover',
         bgPosition: 'center',
         bgRepeat: 'no-repeat',
@@ -346,8 +346,8 @@ export const HomeScreen = () => {
                     child: Row({
                         justify: 'space-between',
                         children: [
-                            Text({ text: 'Al cambio', size: 24, weight: 'bold', color: colors.landingOnDark }),
-                            Text({ text: 'Conversor', size: 14, color: colors.landingOnDarkSoft })
+                            Text({ text: 'Al cambio', size: 24, weight: 'bold', color: colors.text }),
+                            Text({ text: 'Conversor', size: 14, color: colors.textSecondary })
                         ]
                     })
                 }),
@@ -460,7 +460,7 @@ export const HomeScreen = () => {
                 Text({
                     text: 'Tasas BCC en vivo; el toque es manual y no oficial.',
                     size: 12,
-                    color: colors.landingOnDarkSoft,
+                    color: colors.textSecondary,
                     align: 'center'
                 })
             ]

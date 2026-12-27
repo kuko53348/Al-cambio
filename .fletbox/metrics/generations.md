@@ -40,3 +40,23 @@ findings back.
 | 2026-12-27T17:41:54.488Z | Al cambio | ✓ | — | — |
 | 2026-12-27T17:49:17.586Z | Al cambio | ✗ | ui | LOW_CONTRAST |
 | 2026-12-27T17:49:26.407Z | Al cambio | ✓ | — | — |
+| 2026-12-27T17:58:28.684Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:01:49.186Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:03:56.045Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:05:59.913Z | Al cambio | ✗ | syntax | SYNTAX_ERROR |
+| 2026-12-27T18:07:10.941Z | Al cambio | ✗ | ui | LOW_CONTRAST |
+| 2026-12-27T18:07:42.675Z | Al cambio | ✗ | ui | LOW_CONTRAST |
+| 2026-12-27T18:08:01.388Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:08:54.984Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:24:50.269Z | Al cambio | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_TYPE, RAW_COLOR, LOW_CONTRAST |
+| 2026-12-27T18:25:24.390Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:25:35.050Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:26:40.693Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:26:57.819Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:28:32.645Z | Al cambio | ✗ | types, ui | TYPE_ERROR, LOW_CONTRAST |
+| 2026-12-27T18:29:21.903Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:31:49.891Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:32:04.048Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:34:00.956Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:42:17.387Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:45:14.152Z | Al cambio | ✗ | types | TYPE_ERROR |

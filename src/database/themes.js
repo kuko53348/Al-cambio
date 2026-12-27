@@ -13,10 +13,10 @@ import { palettes, registerPalette, getData, saveData, getTheme, applyPalette } 
 // framework's. Any other token of the palette can be added the same way: this
 // object is merged over palettes.light / dark.
 const themed = (base) => ({
-  // Brand: buttons, active tab, links, focus ring
-  primary: '#0f766e',
+  // Brand: the indigo of the app, worn by buttons, the active tab and links
+  primary: '#4f46e5',
   onPrimary: '#ffffff',
-  secondary: '#b45309',
+  secondary: '#7c3aed',
   onSecondary: '#ffffff',
   // Text
   text: base.text,
@@ -42,6 +42,13 @@ export const colorTheme = {
   dark: themed(palettes.dark),
 };
 
+// Dark reads the brand as ink on black, so it gets the lifted indigo and the
+// dark ink on that fill (6.66:1 either way).
+colorTheme.dark.primary = '#818cf8';
+colorTheme.dark.onPrimary = '#09090b';
+colorTheme.dark.secondary = '#a78bfa';
+colorTheme.dark.onSecondary = '#09090b';
+
 // Welcome stage (RootScreen): it sits on its own photo with a dark overlay in
 // both modes, so its palette is the same in light and dark. Tokens live here
 // so no screen types a colour by hand and check-ui can measure them.
@@ -65,10 +72,42 @@ export const landingColors = {
 Object.assign(colorTheme.light, landingColors);
 Object.assign(colorTheme.dark, landingColors);
 
+// Frosted glass that follows the theme: white mist in light mode, dark mist
+// in dark mode, over a soft brand-tinted backdrop. The screens paint their
+// root with `glass` + backdropFilter and the cards with `glassCard`.
+const glassTokens = {
+  light: {
+    glass: 'rgba(255, 255, 255, 0.72)',
+    glassBorder: 'rgba(15, 23, 42, 0.10)',
+    glassCard: 'rgba(255, 255, 255, 0.82)',
+    fieldBg: 'rgba(15, 23, 42, 0.05)',
+    appBackdrop: 'linear-gradient(160deg, #eef2ff 0%, #f8fafc 52%, #ede9fe 100%)'
+  },
+  dark: {
+    glass: 'rgba(13, 16, 26, 0.62)',
+    glassBorder: 'rgba(255, 255, 255, 0.12)',
+    glassCard: 'rgba(255, 255, 255, 0.06)',
+    fieldBg: 'rgba(255, 255, 255, 0.08)',
+    appBackdrop: 'linear-gradient(160deg, #0b1026 0%, #090c14 55%, #1a1033 100%)'
+  }
+};
+Object.assign(colorTheme.light, glassTokens.light);
+Object.assign(colorTheme.dark, glassTokens.dark);
+
+// Hero card (result / total): the blue-to-violet plate of the concept, with
+// white ink in both modes. Shared so no screen writes a gradient by hand.
+export const heroColors = {
+  heroFrom: '#2563eb',
+  heroTo: '#7c3aed',
+  onHero: '#ffffff',
+  heroChip: 'rgba(255, 255, 255, 0.18)',
+  heroShadow: 'rgba(79, 70, 229, 0.28)'
+};
+Object.assign(colorTheme.light, heroColors);
+Object.assign(colorTheme.dark, heroColors);
+
 // The bottom bar is a glass layer over the page image; keep enough alpha for
 // the photo to read through while staying legible over light content.
-colorTheme.light.glass = 'rgba(255, 255, 255, 0.55)';
-colorTheme.dark.glass = 'rgba(24, 24, 27, 0.45)';
 colorTheme.dark.background = '#090c0f';
 
 export const lightColors = { ...palettes.light, ...colorTheme.light };
