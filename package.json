@@ -1,6 +1,6 @@
 {
   "name": "al-cambio",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "type": "module",
   "scripts": {
     "predev": "flet-box check-api --emit-api && flet-box unpack --all --md",
