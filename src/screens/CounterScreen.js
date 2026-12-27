@@ -17,7 +17,7 @@ import { doodleBackgroundLight, doodleBackgroundDark } from '../database/doodles
 import { getTheme } from 'flet-box';
 
 const ALL_DENOMINATIONS = [
-    1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000
+    1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000, 100000
 ];
 
 const formatAmount = (value) => {
