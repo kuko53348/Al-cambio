@@ -60,3 +60,18 @@ findings back.
 | 2026-12-27T18:34:00.956Z | Al cambio | ✗ | types | TYPE_ERROR |
 | 2026-12-27T18:42:17.387Z | Al cambio | ✗ | types | TYPE_ERROR |
 | 2026-12-27T18:45:14.152Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:49:28.010Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:51:25.616Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T18:51:45.020Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:55:32.950Z | Al cambio | ✗ | format, ui | FORMAT_NEEDED, OFF_SCALE_SPACING, OFF_SCALE_TYPE, OFF_SCALE_RADIUS, LOW_CONTRAST |
+| 2026-12-27T18:57:42.036Z | Al cambio | ✗ | format | FORMAT_NEEDED |
+| 2026-12-27T18:58:07.916Z | Al cambio | ✓ | — | — |
+| 2026-12-27T18:58:55.358Z | Al cambio | ✓ | — | — |
+| 2026-12-27T19:02:24.103Z | Al cambio | ✗ | format, ui | FORMAT_NEEDED, OFF_SCALE_SPACING, LOW_CONTRAST |
+| 2026-12-27T19:04:25.721Z | Al cambio | ✗ | format, ui | FORMAT_NEEDED, OFF_SCALE_SPACING |
+| 2026-12-27T19:04:43.241Z | Al cambio | ✓ | — | — |
+| 2026-12-27T19:10:12.406Z | Al cambio | ✓ | — | — |
+| 2026-12-27T19:11:47.614Z | Al cambio | ✓ | — | — |
+| 2026-12-27T19:13:28.824Z | Al cambio | ✓ | — | — |
+| 2026-12-27T19:16:01.471Z | Al cambio | ✓ | — | — |
+| 2026-12-27T19:19:47.351Z | Al cambio | ✓ | — | — |

@@ -22,8 +22,15 @@ const NAV_ITEMS = [
 export const Sidebar = () => {
     const path = getCurrentPath();
 
-    const item = ({ icon, label, route }) => {
+    const makeItem = ({ icon, label, route }) => {
         const active = route === path;
+        const labelWidget = Text({
+            text: label,
+            size: 14,
+            weight: active ? '700' : '500',
+            color: active ? colors.primary : colors.textSecondary,
+            lineClamp: 1
+        });
         const row = Row({
             width: '100%',
             height: 44,
@@ -41,19 +48,13 @@ export const Sidebar = () => {
                     size: 22,
                     color: active ? colors.primary : colors.textSecondary
                 }),
-                Text({
-                    text: label,
-                    size: 14,
-                    weight: active ? '700' : '500',
-                    color: active ? colors.primary : colors.textSecondary,
-                    lineClamp: 1
-                })
+                labelWidget
             ]
         });
-        return { item, row, label: row.children?.[1] };
+        return { navItem: { icon, label, route }, row, label: labelWidget };
     };
 
-    const entries = NAV_ITEMS.map(item);
+    const entries = NAV_ITEMS.map(makeItem);
 
     const sidebar = CollapsibleSideBar({
         id: 'app-sidebar',
@@ -127,8 +128,8 @@ export const Sidebar = () => {
     });
     observer.observe(sidebar);
 
-    entries.forEach(({ item, row, label }) => {
-        const active = item.route === path;
+    entries.forEach(({ navItem, row, label }) => {
+        const active = navItem.route === path;
         row.update({ bgColor: active ? colors.surface2 : 'transparent' });
         label.update({
             color: active ? colors.primary : colors.textSecondary,

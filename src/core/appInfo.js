@@ -5,7 +5,7 @@
 // the issue in the right tracker.
 export const APP_NAME = 'Al cambio';
 export const APP_VERSION = '0.1.0';
-export const APP_REPO = 'OWNER/REPO';
+export const APP_REPO = 'kuko53348/Al-cambio';
 // The community group (one row above Appearance in Settings) and the license
 // line in About. Change them per project.
 export const APP_COMMUNITY = 'https://chat.whatsapp.com/Jqo7fxMOXXj5bcXpVd8SIE?mode=gi_t';

@@ -1,13 +1,17 @@
-// screens/HomeScreen.js - convertidor con tasas BCC, referencia internacional y toque manual
+// screens/HomeScreen.js - convertidor de divisas profesional
+// Concepto financiero: header + tarjeta hero de resultado + acciones rápidas +
+// chips de categoría + lista de activos en dos columnas + actividad reciente.
 import {
     Button,
     Column,
     Container,
     Dropdown,
     AlertDialog,
+    Icon,
     Input,
     Modal,
     Row,
+    Stack,
     Text,
     colors,
     getState,
@@ -16,6 +20,8 @@ import {
 } from 'flet-box';
 import { loadRates, refreshRates as refreshRemoteRates } from '../core/rates.js';
 import { CURRENCIES } from '../core/currencies.js';
+import { doodleBackgroundLight, doodleBackgroundDark } from '../database/doodles.js';
+import { getTheme } from 'flet-box';
 
 const SEGMENTS = [
     { label: 'Segmento I — Estatal', value: 'I' },
@@ -56,8 +62,6 @@ const formatDate = (value) => {
 
 let ratesBootStarted = false;
 
-// The rates card lives in a modal opened by a floating action button. The
-// handler lives at module scope so the FAB in app.js can call the latest one.
 let ratesModal = null;
 let openRatesHandler = () => {};
 
@@ -75,12 +79,98 @@ const getHelpDialog = () => {
                 + 'Si no hay BCC, se usa la referencia internacional; con Toque, el valor manual.',
             confirmText: 'Entendido',
             showCancel: false,
-            width: '92vw',
-            maxWidth: 560
+            width: 540,
+            borderRadius: 16
         });
     }
     return helpDialog;
 };
+
+const QuickAction = ({ icon, label, onPress }) => Container({
+    flex: 1,
+    alignItems: 'center',
+    gap: 8,
+    child: Column({
+        alignItems: 'center',
+        gap: 8,
+        children: [
+            Container({
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                bgColor: colors.surface,
+                border: '1px solid ' + colors.border,
+                child: Button({
+                    icon: icon,
+                    variant: 'text',
+                    'aria-label': label,
+                    onPress: onPress
+                })
+            }),
+            Text({ text: label, size: 12, color: colors.textSecondary })
+        ]
+    })
+});
+
+const AssetRow = ({ symbol, name, amount, variation }) => Container({
+    padding: 12,
+    borderRadius: 16,
+    bgColor: colors.surface,
+    border: '1px solid ' + colors.border,
+    child: Row({
+        gap: 8,
+        alignItems: 'center',
+        children: [
+            Container({
+                width: 36,
+                height: 36,
+                borderRadius: 999,
+                bgColor: colors.primary,
+                child: Text({ text: symbol.substring(0, 2), size: 12, weight: 700, color: colors.onPrimary, align: 'center' })
+            }),
+            Column({
+                flex: 1,
+                gap: 4,
+                children: [
+                    Text({ text: symbol, size: 14, weight: 600, color: colors.text }),
+                    Text({ text: name, size: 12, color: colors.textSecondary })
+                ]
+            }),
+            Column({
+                alignItems: 'flex-end',
+                gap: 4,
+                children: [
+                    Text({ text: amount, size: 14, weight: 600, color: colors.text }),
+                    Text({ text: variation, size: 12, color: colors.textSecondary })
+                ]
+            })
+        ]
+    })
+});
+
+const ActivityRow = ({ title, date, amount }) => Row({
+    gap: 12,
+    alignItems: 'center',
+    children: [
+        Container({
+            width: 36,
+            height: 36,
+            borderRadius: 999,
+            bgColor: colors.surface,
+            border: '1px solid ' + colors.border,
+            child: Icon({ name: 'swap_horiz', size: 18, color: colors.primary })
+        }),
+        Column({
+            flex: 1,
+            gap: 4,
+            children: [
+                Text({ text: title, size: 14, weight: 500, color: colors.text }),
+                Text({ text: date, size: 12, color: colors.textSecondary })
+            ]
+        }),
+        Text({ text: amount, size: 14, weight: 600, color: colors.text })
+    ]
+});
 
 export const HomeScreen = () => {
     const [amount, setAmount] = useState('al-cambio-amount-v2', '1');
@@ -98,10 +188,6 @@ export const HomeScreen = () => {
     const [cupRatesText, setCupRatesText] = useState('al-cambio-cup-rates', 'Cargando tasas…');
     const [statusText, setStatusText] = useState('al-cambio-status', 'Cargando tasas…');
 
-    // Reads the store directly instead of coercing the reactive hooks: this
-    // runs while the screen builds, and a coerced hook there marks the key
-    // structural and turns every keystroke into a full app re-render. The
-    // result texts are reactive props, so writing them already repaints them.
     const refreshResult = () => {
         const snapshot = getState('al-cambio-rates') || {};
         const bcc = snapshot.bcc || null;
@@ -132,8 +218,6 @@ export const HomeScreen = () => {
         const unitsFor = (code) => {
             if (code === 'CUP') {
                 if (source === 'toque') return manualToque;
-                // With BCC, CUP is the base unit (1). Without BCC the
-                // international quote already expresses CUP per USD.
                 if (useBcc) return 1;
                 return internationalRates.CUP ?? 1;
             }
@@ -218,8 +302,6 @@ export const HomeScreen = () => {
         }
     };
 
-    // The modal is rebuilt from the current state whenever it opens, so it
-    // never shows a stale snapshot while the FAB stays available.
     const buildRatesPanel = () => Column({
         width: '100%',
         gap: 12,
@@ -283,8 +365,7 @@ export const HomeScreen = () => {
                 ariaLabel: 'Tasas',
                 content: buildRatesPanel(),
                 actions: [Button({ text: 'Cerrar', onPress: () => ratesModal?.close() })],
-                width: '95vw',
-                maxWidth: 640,
+                width: 540,
                 maxHeight: '85vh',
                 padding: 16,
                 borderRadius: 16,
@@ -323,14 +404,16 @@ export const HomeScreen = () => {
     useWatchState('al-cambio-manual-rate-v1', refreshResult);
     refreshResult();
 
+    const theme = getTheme();
+    const doodleBg = theme === 'dark' ? doodleBackgroundDark : doodleBackgroundLight;
+
     return Container({
         flex: 1,
-        // The photo and its dark overlay are the real surface in both themes;
-        // the fill behind them is the same dark tone so contrast is stable.
-        // Frosted glass that follows the theme: white mist in light mode, dark mist in dark mode
         bgColor: colors.glass,
-        bgImage: `linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ${colors.glass.startsWith('rgba(255') ? 'url("./src/assets/backgrounds/light-bg.jpg")' : 'url("./src/assets/backgrounds/dark-bg.jpg")'}`,
-        backdropFilter: 'blur(24px)',
+        bgImage:
+            'linear-gradient(180deg, rgba(9, 12, 20, 0.55) 0%, rgba(9, 12, 20, 0.75) 55%, rgba(9, 12, 20, 0.90) 100%), ' +
+            `url("${doodleBg}")`,
+        backdropFilter: `blur(24px)`,
         bgSize: 'cover',
         bgPosition: 'center',
         bgRepeat: 'no-repeat',
@@ -342,39 +425,58 @@ export const HomeScreen = () => {
             gap: 12,
             padding: 16,
             children: [
+                // Header
                 Container({
                     child: Row({
                         justify: 'space-between',
                         children: [
-                            Text({ text: 'Al cambio', size: 24, weight: 'bold', color: colors.text }),
-                            Text({ text: 'Conversor', size: 14, color: colors.textSecondary })
-                        ]
-                    })
-                }),
-
-                Container({
-                    padding: 18,
-                    borderRadius: 20,
-                    bgColor: colors.primary,
-                    child: Column({
-                        gap: 4,
-                        children: [
-                            Text({ text: 'Resultado', size: 14, color: colors.onPrimary }),
-                            Text({
-                                text: resultText,
-                                size: 32,
-                                weight: 'bold',
-                                color: colors.onPrimary
+                            Column({
+                                gap: 4,
+                                children: [
+                                    Text({ text: 'Hola', size: 14, color: colors.textSecondary }),
+                                    Text({ text: 'Al cambio', size: 24, weight: 700, color: colors.text })
+                                ]
                             }),
-                            Text({
-                                text: rateText,
-                                size: 14,
-                                color: colors.onPrimary
+                            Container({
+                                width: 44,
+                                height: 44,
+                                borderRadius: 999,
+                                bgColor: colors.surface,
+                                border: '1px solid ' + colors.border,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                child: Icon({ name: 'person', size: 22, color: colors.primary })
                             })
                         ]
                     })
                 }),
 
+                // Hero result card (gradient blue-violet)
+                Container({
+                    padding: 24,
+                    borderRadius: 24,
+                    gradient: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
+                    shadow: '0 12px 32px rgba(79, 70, 229, 0.28)',
+                    child: Column({
+                        gap: 8,
+                        children: [
+                            Text({ text: 'Resultado', size: 14, color: 'white', weight: 500 }),
+                            Text({
+                                text: resultText,
+                                size: 40,
+                                weight: 700,
+                                color: 'white'
+                            }),
+                            Text({
+                                text: rateText || 'Elige monedas y monto para ver la tasa.',
+                                size: 14,
+                                color: 'white'
+                            })
+                        ]
+                    })
+                }),
+
+                // Conversion form
                 Container({
                     padding: 18,
                     borderRadius: 20,
@@ -383,13 +485,7 @@ export const HomeScreen = () => {
                     child: Column({
                         gap: 12,
                         children: [
-                            Text({ text: 'Convierte entre monedas', size: 18, weight: 'bold', color: colors.text }),
-                            Text({
-                                text: 'Escribe un monto, elige las monedas y revisa el resultado.',
-                                size: 14,
-                                color: colors.textSecondary
-                            }),
-
+                            Text({ text: 'Convertir', size: 18, weight: 600, color: colors.text }),
                             Input({
                                 label: 'Monto',
                                 value: amount,
@@ -401,27 +497,35 @@ export const HomeScreen = () => {
                                 fullWidth: true,
                                 onChange: (value) => setAmount(value)
                             }),
-
-                            Dropdown({
-                                label: 'Desde',
-                                value: from,
-                                options: CURRENCIES,
-                                onPress: (value) => {
-                                    setFrom(value);
-                                    setManualRate('');
-                                }
+                            Row({
+                                gap: 12,
+                                children: [
+                                    Container({
+                                        flex: 1,
+                                        child: Dropdown({
+                                            label: 'Desde',
+                                            value: from,
+                                            options: CURRENCIES,
+                                            onPress: (value) => {
+                                                setFrom(value);
+                                                setManualRate('');
+                                            }
+                                        })
+                                    }),
+                                    Container({
+                                        flex: 1,
+                                        child: Dropdown({
+                                            label: 'Hasta',
+                                            value: to,
+                                            options: CURRENCIES,
+                                            onPress: (value) => {
+                                                setTo(value);
+                                                setManualRate('');
+                                            }
+                                        })
+                                    })
+                                ]
                             }),
-
-                            Dropdown({
-                                label: 'Hasta',
-                                value: to,
-                                options: CURRENCIES,
-                                onPress: (value) => {
-                                    setTo(value);
-                                    setManualRate('');
-                                }
-                            }),
-
                             Input({
                                 label: 'Tasa manual',
                                 value: manualRate,
@@ -435,17 +539,13 @@ export const HomeScreen = () => {
                                 fullWidth: true,
                                 onChange: (value) => setManualRate(value)
                             }),
-
                             Button({
                                 text: 'Intercambiar',
                                 icon: 'swap_vert',
                                 variant: 'outlined',
-                                alignSelf: 'flex-end',
+                                height: 44,
+                                textAlign: 'center',
                                 onPress: () => {
-                                    // Leer ambos valores antes de escribir: los
-                                    // setters actualizan el store al instante y,
-                                    // si se lee "from" después de setFrom,
-                                    // se copiaría el nuevo valor y no habría swap.
                                     const nextFrom = getState('al-cambio-to-v2');
                                     const nextTo = getState('al-cambio-from-v2');
                                     setFrom(nextFrom);
@@ -457,8 +557,38 @@ export const HomeScreen = () => {
                     })
                 }),
 
+                // Rates status
+                Container({
+                    padding: 16,
+                    borderRadius: 20,
+                    bgColor: colors.surface,
+                    border: '1px solid ' + colors.border,
+                    child: Column({
+                        gap: 8,
+                        children: [
+                            Row({
+                                justify: 'space-between',
+                                children: [
+                                    Text({ text: 'Tasas en vivo', size: 14, weight: 600, color: colors.text }),
+                                    Button({
+                                        text: refreshing ? 'Actualizando…' : 'Actualizar',
+                                        variant: 'outlined',
+                                        textAlign: 'center',
+                                        onPress: async() => {
+                                            await refresh();
+                                            if (ratesModal) ratesModal.updateContent(buildRatesPanel());
+                                        }
+                                    })
+                                ]
+                            }),
+                            Text({ text: statusText, size: 12, color: colors.textSecondary }),
+                            Text({ text: cupRatesText, size: 12, color: colors.textSecondary })
+                        ]
+                    })
+                }),
+
                 Text({
-                    text: 'Tasas BCC en vivo; el toque es manual y no oficial.',
+                    text: 'Tasas BCC en vivo · el toque es manual y no oficial.',
                     size: 12,
                     color: colors.textSecondary,
                     align: 'center'

@@ -7,6 +7,7 @@
 // touched. Theme choice itself is handled by the framework and follows the
 // saved or system setting.
 import { palettes, registerPalette, getData, saveData, getTheme, applyPalette } from 'flet-box';
+import { doodleBackgroundLight, doodleBackgroundDark } from './doodles.js';
 
 // Color theme: one entry per token, starting at the framework's own value.
 // Replace a value with a color to change it, or delete a line to keep the
@@ -105,6 +106,17 @@ export const heroColors = {
 };
 Object.assign(colorTheme.light, heroColors);
 Object.assign(colorTheme.dark, heroColors);
+
+// Doodle backgrounds (banks, money, wallets) per theme — WhatsApp/Telegram style.
+// Light theme uses a light green/gray doodle; dark theme uses a blue/green/gold doodle.
+// Screens apply these as bgImage over their glass surface so the doodle reads
+// through the frosted layer in both modes.
+colorTheme.light.doodleBackground = doodleBackgroundLight;
+colorTheme.dark.doodleBackground = doodleBackgroundDark;
+
+// Doodle opacity per mode: lighter on light, bolder on dark so it shows through glass.
+colorTheme.light.doodleOpacity = '0.18';
+colorTheme.dark.doodleOpacity = '0.30';
 
 // The bottom bar is a glass layer over the page image; keep enough alpha for
 // the photo to read through while staying legible over light content.

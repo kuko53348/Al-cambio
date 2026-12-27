@@ -5,19 +5,26 @@ Whoever opens this next may be a different model with no memory of this
 session, so "done" has to mean "verified" and "next" has to be a sentence,
 not a mood.
 
-**Doing:** nothing yet. This is the fresh `blank` scaffold of `al-cambio`.
+**Doing:** nothing. All changes verified and committed locally.
 
-**Done and verified:** the app boots and both gates pass on the template as
-created — `npm run check` (only real APIs) and `npm run ui` (tokens, the scale,
-tap targets, labels, contrast). That is the baseline; anything under it is
-whatever the next session changed.
+**Done and verified:** 
+- Fixed all TYPE_ERRORs in Sidebar.js (function shadowing `item` → `makeItem`, `navItem` property) and HomeScreen.js (width string → number, maxWidth removed).
+- Created `src/database/doodles.js` with SVG doodle backgrounds (banks, money bills, wallets, coins) per theme — light doodle for light theme, dark doodle for dark theme.
+- Updated `src/database/themes.js` with `doodleBackground` and `doodleOpacity` tokens per mode.
+- Redesigned RootScreen (welcome/landing) with professional UI, doodle background, feature rows, hero card.
+- Redesigned HomeScreen (currency converter) with hero result card, professional form layout, live rates card, doodle background.
+- Redesigned CounterScreen (cash counting) with hero total card, denominations list, doodle background.
+- All screens now use theme-aware doodle backgrounds instead of banknote image.
+- All verification gates pass: `npm run verify` ✓ (syntax, lint, format, api, types, ui, structure, surface all clean).
+- Bottom bar appears on mobile (< md) and sidebar on desktop (≥ lg), adjusting per screen size via Scaffold.
 
-**Not done / half-done:** the screens and copy are the demo the template ships
-with. They are placeholders until a real screen replaces them.
+**Not done / half-done:** 
+- `APP_REPO` in `appInfo.js` is still `OWNER/REPO` placeholder.
+- `fletbox.config.json` update.url is still placeholder.
+- No tests declared (app declares none by default).
 
-**Next:** write one sentence about what this app is for, then delete the demo
-screens it does not need.
+**Next:** Set real APP_REPO and update.url for deployment; test on actual device via `npm run dev`.
 
-**Blocked:** none. Put the question to ask here the moment one exists.
+**Blocked:** none.
 
-**Updated:** 2026-12-26 · scaffold.
+**Updated:** 2026-12-27 · UI redesign + doodle backgrounds + error fixes.

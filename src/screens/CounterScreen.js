@@ -13,9 +13,11 @@ import {
     useState
 } from 'flet-box';
 import { CURRENCIES, getDenominations } from '../core/currencies.js';
+import { doodleBackgroundLight, doodleBackgroundDark } from '../database/doodles.js';
+import { getTheme } from 'flet-box';
 
 const ALL_DENOMINATIONS = [
-    1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000, 100000
+    1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000
 ];
 
 const formatAmount = (value) => {
@@ -37,7 +39,7 @@ const readState = (value) => {
 };
 
 const DenominationRow = ({ denomination, currency, quantity, onQuantity, keyPrefix }) => Container({
-    padding: 8,
+    padding: 12,
     borderRadius: 12,
     bgColor: colors.surface,
     border: '1px solid ' + colors.border,
@@ -49,7 +51,7 @@ const DenominationRow = ({ denomination, currency, quantity, onQuantity, keyPref
             Text({
                 text: denomination + ' ' + currency,
                 size: 14,
-                weight: 'bold',
+                weight: 600,
                 color: colors.text,
                 flex: 1
             }),
@@ -71,9 +73,13 @@ const DenominationRow = ({ denomination, currency, quantity, onQuantity, keyPref
 });
 
 export const CounterScreen = () => {
-    const [currency, setCurrency] = useState('al-cambio-counter-currency', 'CUP');
+    const [currency, setCurrency] = useState('al-cambio-counter-currency', 'USD');
     const [resetKey, setResetKey] = useState('al-cambio-counter-reset', 0);
     const [totalText, setTotalText] = useState('al-cambio-total', '0.00 USD');
+
+    const theme = getTheme();
+    const doodleBg = theme === 'dark' ? doodleBackgroundDark : doodleBackgroundLight;
+    const doodleOpacity = theme === 'dark' ? '0.30' : '0.20';
 
     const currencyValue = String(readState(currency) || 'USD');
     const resetValue = Number(readState(resetKey)) || 0;
@@ -110,12 +116,11 @@ export const CounterScreen = () => {
 
     return Container({
         flex: 1,
-        // The photo and its dark overlay are the real surface in both themes;
-        // the fill behind them is the same dark tone so contrast is stable.
-        // Frosted glass that follows the theme: white mist in light mode, dark mist in dark mode
         bgColor: colors.glass,
-        bgImage: `linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ${colors.glass.startsWith('rgba(255') ? 'url("./src/assets/backgrounds/light-bg.jpg")' : 'url("./src/assets/backgrounds/dark-bg.jpg")'}`,
-        backdropFilter: 'blur(24px)',
+        bgImage:
+            'linear-gradient(180deg, rgba(9, 12, 20, 0.55) 0%, rgba(9, 12, 20, 0.75) 55%, rgba(9, 12, 20, 0.90) 100%), ' +
+            `url("${doodleBg}")`,
+        backdropFilter: `blur(24px)`,
         bgSize: 'cover',
         bgPosition: 'center',
         bgRepeat: 'no-repeat',
@@ -131,25 +136,25 @@ export const CounterScreen = () => {
                     child: Row({
                         justify: 'space-between',
                         children: [
-                            Text({ text: 'Contador', size: 24, weight: 'bold', color: colors.text }),
-                            Text({ text: 'Efectivo', size: 14, color: colors.text })
+                            Text({ text: 'Contador', size: 24, weight: 600, color: colors.text }),
+                            Text({ text: 'Efectivo', size: 14, color: colors.textSecondary })
                         ]
                     })
                 }),
 
                 Container({
                     padding: 18,
-                    borderRadius: 20,
+                    borderRadius: 24,
                     bgColor: colors.primary,
                     child: Column({
-                        gap: 4,
+                        gap: 8,
                         children: [
-                            Text({ text: 'Total', size: 14, color: colors.onPrimary }),
+                            Text({ text: 'Total', size: 14, color: 'white', weight: 500 }),
                             Text({
                                 text: totalText,
-                                size: 32,
-                                weight: 'bold',
-                                color: colors.onPrimary
+                                size: 40,
+                                weight: 700,
+                                color: 'white'
                             })
                         ]
                     })
@@ -157,15 +162,15 @@ export const CounterScreen = () => {
 
                 Container({
                     padding: 18,
-                    borderRadius: 20,
+                    borderRadius: 24,
                     bgColor: colors.surface,
                     border: '1px solid ' + colors.border,
                     child: Column({
                         gap: 12,
                         children: [
-                            Text({ text: 'Cuenta por denominaciones', size: 18, weight: 'bold', color: colors.text }),
+                            Text({ text: 'Cuenta por denominaciones', size: 18, weight: 600, color: colors.text }),
                             Text({
-                                text: 'Elige la moneda y escribe cuántas notas o monedas de cada valor hay.',
+                                text: 'Elige la moneda y escribe cuántos billetes o monedas de cada valor tienes.',
                                 size: 14,
                                 color: colors.textSecondary
                             }),
@@ -183,8 +188,8 @@ export const CounterScreen = () => {
                 }),
 
                 Container({
-                    padding: 8,
-                    borderRadius: 20,
+                    padding: 12,
+                    borderRadius: 24,
                     bgColor: colors.surface,
                     border: '1px solid ' + colors.border,
                     child: Column({
@@ -203,6 +208,7 @@ export const CounterScreen = () => {
                     text: 'Reiniciar conteo',
                     variant: 'outlined',
                     fullWidth: true,
+                    height: 44,
                     onPress: () => {
                         setResetKey((key) => key + 1);
                         ALL_DENOMINATIONS.forEach((denomination, index) => {
@@ -212,9 +218,10 @@ export const CounterScreen = () => {
                 }),
 
                 Text({
-                    text: 'Las denominaciones cambian según la moneda. En CUP se omiten valores que no son notas o monedas habituales.',
+                    text: 'Las denominaciones cambian según la moneda. En CUP se omiten valores que no son billetes o monedas habituales.',
                     size: 12,
-                    color: colors.text
+                    color: colors.textSecondary,
+                    align: 'left'
                 })
             ]
         })
