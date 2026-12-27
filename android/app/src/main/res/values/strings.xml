@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">al-cambio</string>
+    <string name="title_activity_main">al-cambio</string>
+    <string name="package_name">com.fletbox.al.cambio</string>
+    <string name="custom_url_scheme">com.fletbox.al.cambio</string>
+</resources>
