@@ -78,3 +78,8 @@ findings back.
 | 2026-12-27T19:28:32.202Z | Al cambio | ✓ | — | — |
 | 2026-12-27T19:55:15.792Z | Al cambio | ✓ | — | — |
 | 2026-12-27T19:57:24.662Z | Al cambio | ✓ | — | — |
+| 2026-12-27T20:03:14.956Z | Al cambio | ✓ | — | — |
+| 2026-12-27T20:04:57.424Z | Al cambio | ✗ | types | TYPE_ERROR |
+| 2026-12-27T20:05:18.953Z | Al cambio | ✓ | — | — |
+| 2026-12-27T20:06:04.970Z | Al cambio | ✗ | syntax, types, ui | SYNTAX_ERROR, TYPE_ERROR, LOW_CONTRAST |
+| 2026-12-27T20:06:14.648Z | Al cambio | ✓ | — | — |
