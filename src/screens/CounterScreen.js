@@ -8,8 +8,6 @@ import {
     Row,
     Text,
     colors,
-    getState,
-    useWatchState,
     useState
 } from 'flet-box';
 import { backgroundGradient } from '../database/backgrounds.js';
@@ -35,6 +33,41 @@ const readState = (value) => {
         return value.valueOf?. () ?? value();
     }
     return value;
+};
+
+const quantityKey = (currency, reset, denomination) =>
+    `al-cambio-counter-qty-${currency}-${reset}-${denomination}`;
+
+const readQuantity = (currency, reset, denomination) => {
+    try {
+        return localStorage.getItem(quantityKey(currency, reset, denomination)) || '0';
+    } catch {
+        return '0';
+    }
+};
+
+const writeQuantity = (currency, reset, denomination, value) => {
+    try {
+        localStorage.setItem(quantityKey(currency, reset, denomination), String(value || 0));
+    } catch {}
+};
+
+const clearQuantities = (currency, reset) => {
+    ALL_DENOMINATIONS.forEach((denomination) => {
+        try {
+            localStorage.removeItem(quantityKey(currency, reset, denomination));
+        } catch {}
+    });
+};
+
+const calculateTotal = (currency, reset) => getDenominations(currency).reduce((sum, denomination) => {
+    const quantity = Number(readQuantity(currency, reset, denomination)) || 0;
+    return sum + denomination * quantity;
+}, 0);
+
+const paintTotal = (currency, reset) => {
+    const element = document.getElementById('al-cambio-counter-total');
+    if (element) element.textContent = formatAmount(calculateTotal(currency, reset)) + ' ' + currency;
 };
 
 const DenominationRow = ({ denomination, currency, quantity, onQuantity, keyPrefix }) => Container({
@@ -92,48 +125,22 @@ export const resetCounter = () => resetCounterHandler();
 export const CounterScreen = () => {
     const [currency, setCurrency] = useState('al-cambio-counter-currency', 'USD');
     const [resetKey, setResetKey] = useState('al-cambio-counter-reset', 0);
-    const [totalText, setTotalText] = useState('al-cambio-total', '0.00 USD');
 
     const currencyValue = String(readState(currency) || 'USD');
     const resetValue = Number(readState(resetKey)) || 0;
     const denominations = getDenominations(currencyValue);
-    const quantityStates = ALL_DENOMINATIONS.map((denomination) =>
-        useState('al-cambio-counter-qty-' + currencyValue + '-' + resetValue + '-' + denomination, 0)
-    );
+    const totalLabel = formatAmount(calculateTotal(currencyValue, resetValue)) + ' ' + currencyValue;
 
     const updateQuantity = (denomination, value) => {
-        const index = ALL_DENOMINATIONS.indexOf(denomination);
-        if (index >= 0) quantityStates[index][1](Number(value) || 0);
+        writeQuantity(currencyValue, resetValue, denomination, value);
+        paintTotal(currencyValue, resetValue);
     };
-
-    const updateTotal = () => {
-        const total = denominations.reduce((sum, denomination) => {
-            const index = ALL_DENOMINATIONS.indexOf(denomination);
-            const key = 'al-cambio-counter-qty-' + currencyValue + '-' + resetValue + '-' + denomination;
-            const quantity = index >= 0 ? Number(getState(key)) || 0 : 0;
-            return sum + denomination * quantity;
-        }, 0);
-        setTotalText(formatAmount(total) + ' ' + currencyValue);
-    };
-
-    ALL_DENOMINATIONS.forEach((denomination, index) => {
-        useWatchState(
-            'al-cambio-counter-qty-' + currencyValue + '-' + resetValue + '-' + denomination,
-            updateTotal
-        );
-        void index;
-    });
-    useWatchState('al-cambio-counter-currency', updateTotal);
-    useWatchState('al-cambio-counter-reset', updateTotal);
 
     const resetCount = () => {
+        clearQuantities(currencyValue, resetValue);
         setResetKey((key) => key + 1);
-        ALL_DENOMINATIONS.forEach((denomination, index) => {
-            quantityStates[index][1](0);
-        });
     };
     resetCounterHandler = resetCount;
-    updateTotal();
 
     return Container({
         flex: 1,
@@ -192,7 +199,8 @@ export const CounterScreen = () => {
                                 ]
                             }),
                             Text({
-                                text: totalText,
+                                id: 'al-cambio-counter-total',
+                                text: totalLabel,
                                 size: 32,
                                 weight: 700,
                                 color: colors.onHero
@@ -235,7 +243,7 @@ export const CounterScreen = () => {
                     children: denominations.map((denomination) => DenominationRow({
                         denomination,
                         currency: currencyValue,
-                        quantity: quantityStates[ALL_DENOMINATIONS.indexOf(denomination)][0],
+                        quantity: readQuantity(currencyValue, resetValue, denomination),
                         onQuantity: updateQuantity,
                         keyPrefix: currencyValue + '-' + resetValue
                     }))

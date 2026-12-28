@@ -18,3 +18,5 @@ package-lock.json
 .DS_Store
 *.log
 .fletbox/reports/
+
+.kilo/
