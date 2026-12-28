@@ -18,7 +18,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 DIRECTORY = sys.argv[1]
 PORT = int(sys.argv[2])
 BCC_BASE = 'https://api.bc.gob.cu/v1'
-CACHE_TTL = 60
+CACHE_TTL = 10
 _cache = {'at': 0, 'body': None}
 USER_AGENT = (
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '

@@ -2,7 +2,7 @@
 import { httpGet } from 'flet-box';
 
 const CACHE_KEY = 'al-cambio-rates-v1';
-const CACHE_TTL = 5 * 60 * 1000;
+const CACHE_TTL = 60 * 1000;
 const BCC_URL = '/api/bc/tasas-de-cambio/activas';
 const INTERNATIONAL_URL = 'https://open.er-api.com/v6/latest/USD';
 

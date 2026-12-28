@@ -68,6 +68,24 @@ const formatDate = (value) => {
 };
 
 let ratesBootStarted = false;
+let ratesAutoRefreshStarted = false;
+
+const startRatesAutoRefresh = () => {
+    if (ratesAutoRefreshStarted) return;
+    ratesAutoRefreshStarted = true;
+    setInterval(() => {
+        refreshRemoteRates()
+            .then((next) => {
+                saveRam('al-cambio-rates', next.rates);
+                saveRam('al-cambio-rates-status', next.status);
+                syncResult();
+            })
+            .catch(() => {
+                // Se conserva la última tasa válida; no poner la app en offline
+                // por un fallo transitorio de la API.
+            });
+    }, 30_000);
+};
 
 let ratesModal = null;
 let openRatesHandler = () => {};
@@ -177,6 +195,7 @@ export const HomeScreen = () => {
         setFrom(nextFrom);
         setTo(nextTo);
         setManualRate('');
+        syncResult();
     };
     const refreshResult = () => {
         const snapshot = getState('al-cambio-rates') || {};
@@ -311,15 +330,31 @@ export const HomeScreen = () => {
             sourceTag,
         };
     };
+
+    const initialResult = refreshResult();
+    const [resultTextState, setResultTextState] = useState('al-cambio-result-text', initialResult.resultText);
+    const [rateTextState, setRateTextState] = useState('al-cambio-rate-text', initialResult.rateText);
+    const [sourceTagState, setSourceTagState] = useState('al-cambio-source-tag', initialResult.sourceTag);
+
+    const syncResult = () => {
+        const next = refreshResult();
+        setResultTextState(next.resultText);
+        setRateTextState(next.rateText);
+        setSourceTagState(next.sourceTag);
+    };
+
     const refresh = async() => {
         try {
             const next = await refreshRemoteRates();
             saveRam('al-cambio-rates', next.rates);
             saveRam('al-cambio-rates-status', next.status);
+            syncResult();
         } catch {
             saveRam('al-cambio-rates-status', 'offline');
         }
     };
+
+    startRatesAutoRefresh();
 
     const buildRatesPanel = () => Column({
         width: '100%',
@@ -333,6 +368,7 @@ export const HomeScreen = () => {
                 options: SEGMENTS,
                 onPress: (value) => {
                     setBccSegment(value);
+                    syncResult();
                     if (ratesModal) ratesModal.updateContent(buildRatesPanel());
                 }
             }),
@@ -348,6 +384,7 @@ export const HomeScreen = () => {
                 options: CUP_SOURCES,
                 onPress: (value) => {
                     setCupSource(value);
+                    syncResult();
                     if (ratesModal) ratesModal.updateContent(buildRatesPanel());
                 }
             }),
@@ -360,7 +397,10 @@ export const HomeScreen = () => {
                 min: 0,
                 step: '0.01',
                 fullWidth: true,
-                onChange: (value) => setToque(value)
+                onChange: (value) => {
+                    setToque(value);
+                    syncResult();
+                }
             }),
             Button({
                 text: 'Actualizar',
@@ -372,7 +412,7 @@ export const HomeScreen = () => {
                 }
             }),
             Text({
-                text: 'Las tasas BCC se consultan en vivo; el toque es manual y no es oficial.',
+                text: 'Se actualiza automáticamente cada 30 s; el toque es manual y no es oficial.',
                 size: 12,
                 color: colors.textSecondary
             })
@@ -408,8 +448,10 @@ export const HomeScreen = () => {
             loadRates().then((next) => {
                 saveRam('al-cambio-rates', next.rates);
                 saveRam('al-cambio-rates-status', next.status);
+                syncResult();
             }).catch (() => {
                 saveRam('al-cambio-rates-status', 'offline');
+                syncResult();
             });
         }, 0);
     }
@@ -434,6 +476,7 @@ export const HomeScreen = () => {
             setFrom(pair.from);
             setTo(pair.to);
             setManualRate('');
+            syncResult();
         },
         variant: 'pills',
         size: 'small',
@@ -523,9 +566,9 @@ export const HomeScreen = () => {
                                     Icon({ name: 'visibility', size: 16, color: colors.onHeroSoft })
                                 ]
                             }),
-                            Text({ text: resultText, size: 32, weight: 700, color: colors.onHero }),
+                            Text({ text: resultTextState, size: 32, weight: 700, color: colors.onHero }),
                             Text({
-                                text: rateText || 'Elige monedas y monto para ver la tasa.',
+                                text: rateTextState || 'Elige monedas y monto para ver la tasa.',
                                 size: 12,
                                 color: colors.onHeroSoft
                             }),
@@ -585,6 +628,7 @@ export const HomeScreen = () => {
                                             onPress: (value) => {
                                                 setFrom(value);
                                                 setManualRate('');
+                                                syncResult();
                                             }
                                         })
                                     })
@@ -600,7 +644,10 @@ export const HomeScreen = () => {
                                 variant: 'filled',
                                 size: 'large',
                                 fullWidth: true,
-                                onChange: (value) => setAmount(value)
+                                onChange: (value) => {
+                                    setAmount(value);
+                                    syncResult();
+                                }
                             })
                         ]
                     })
@@ -658,12 +705,13 @@ export const HomeScreen = () => {
                                             onPress: (value) => {
                                                 setTo(value);
                                                 setManualRate('');
+                                                syncResult();
                                             }
                                         })
                                     })
                                 ]
                             }),
-                            Text({ text: resultText, size: 32, weight: 700, color: colors.text })
+                            Text({ text: resultTextState, size: 32, weight: 700, color: colors.text })
                         ]
                     })
                 }),
@@ -703,7 +751,10 @@ export const HomeScreen = () => {
                                 clearable: true,
                                 variant: 'filled',
                                 fullWidth: true,
-                                onChange: (value) => setManualRate(value)
+                                onChange: (value) => {
+                                    setManualRate(value);
+                                    syncResult();
+                                }
                             }),
                             Text({
                                 text: 'Cuántas unidades de destino vale 1 de origen.',
@@ -772,8 +823,8 @@ export const HomeScreen = () => {
                                         alignItems: 'flex-end',
                                         gap: 4,
                                         children: [
-                                            Text({ text: resultText, size: 14, weight: 600, color: colors.successStrong, align: 'right' }),
-                                            Text({ text: sourceTag, size: 12, color: colors.textSecondary, align: 'right' })
+                                            Text({ text: resultTextState, size: 14, weight: 600, color: colors.successStrong, align: 'right' }),
+                                            Text({ text: sourceTagState, size: 12, color: colors.textSecondary, align: 'right' })
                                         ]
                                     })
                                 ]
