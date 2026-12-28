@@ -70,7 +70,7 @@ const formatDate = (value) => {
 let ratesBootStarted = false;
 let ratesAutoRefreshStarted = false;
 
-const startRatesAutoRefresh = () => {
+const startRatesAutoRefresh = (onUpdate) => {
     if (ratesAutoRefreshStarted) return;
     ratesAutoRefreshStarted = true;
     setInterval(() => {
@@ -78,7 +78,7 @@ const startRatesAutoRefresh = () => {
             .then((next) => {
                 saveRam('al-cambio-rates', next.rates);
                 saveRam('al-cambio-rates-status', next.status);
-                syncResult();
+                onUpdate?.();
             })
             .catch(() => {
                 // Se conserva la última tasa válida; no poner la app en offline
@@ -195,7 +195,7 @@ export const HomeScreen = () => {
         setFrom(nextFrom);
         setTo(nextTo);
         setManualRate('');
-        syncResult();
+        paintResult();
     };
     const refreshResult = () => {
         const snapshot = getState('al-cambio-rates') || {};
@@ -331,16 +331,17 @@ export const HomeScreen = () => {
         };
     };
 
-    const initialResult = refreshResult();
-    const [resultTextState, setResultTextState] = useState('al-cambio-result-text', initialResult.resultText);
-    const [rateTextState, setRateTextState] = useState('al-cambio-rate-text', initialResult.rateText);
-    const [sourceTagState, setSourceTagState] = useState('al-cambio-source-tag', initialResult.sourceTag);
-
-    const syncResult = () => {
+    const paintResult = () => {
         const next = refreshResult();
-        setResultTextState(next.resultText);
-        setRateTextState(next.rateText);
-        setSourceTagState(next.sourceTag);
+        const setText = (id, value) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        };
+        setText('al-cambio-result-hero', next.resultText);
+        setText('al-cambio-rate-hero', next.rateText || 'Elige monedas y monto para ver la tasa.');
+        setText('al-cambio-result-receive', next.resultText);
+        setText('al-cambio-result-activity', next.resultText);
+        setText('al-cambio-source-activity', next.sourceTag);
     };
 
     const refresh = async() => {
@@ -348,13 +349,13 @@ export const HomeScreen = () => {
             const next = await refreshRemoteRates();
             saveRam('al-cambio-rates', next.rates);
             saveRam('al-cambio-rates-status', next.status);
-            syncResult();
+            paintResult();
         } catch {
             saveRam('al-cambio-rates-status', 'offline');
         }
     };
 
-    startRatesAutoRefresh();
+    startRatesAutoRefresh(paintResult);
 
     const buildRatesPanel = () => Column({
         width: '100%',
@@ -368,7 +369,7 @@ export const HomeScreen = () => {
                 options: SEGMENTS,
                 onPress: (value) => {
                     setBccSegment(value);
-                    syncResult();
+                    paintResult();
                     if (ratesModal) ratesModal.updateContent(buildRatesPanel());
                 }
             }),
@@ -384,7 +385,7 @@ export const HomeScreen = () => {
                 options: CUP_SOURCES,
                 onPress: (value) => {
                     setCupSource(value);
-                    syncResult();
+                    paintResult();
                     if (ratesModal) ratesModal.updateContent(buildRatesPanel());
                 }
             }),
@@ -399,7 +400,7 @@ export const HomeScreen = () => {
                 fullWidth: true,
                 onChange: (value) => {
                     setToque(value);
-                    syncResult();
+                    paintResult();
                 }
             }),
             Button({
@@ -448,10 +449,10 @@ export const HomeScreen = () => {
             loadRates().then((next) => {
                 saveRam('al-cambio-rates', next.rates);
                 saveRam('al-cambio-rates-status', next.status);
-                syncResult();
+                paintResult();
             }).catch (() => {
                 saveRam('al-cambio-rates-status', 'offline');
-                syncResult();
+                paintResult();
             });
         }, 0);
     }
@@ -476,7 +477,7 @@ export const HomeScreen = () => {
             setFrom(pair.from);
             setTo(pair.to);
             setManualRate('');
-            syncResult();
+            paintResult();
         },
         variant: 'pills',
         size: 'small',
@@ -566,9 +567,10 @@ export const HomeScreen = () => {
                                     Icon({ name: 'visibility', size: 16, color: colors.onHeroSoft })
                                 ]
                             }),
-                            Text({ text: resultTextState, size: 32, weight: 700, color: colors.onHero }),
+                            Text({ id: 'al-cambio-result-hero', text: resultText, size: 32, weight: 700, color: colors.onHero }),
                             Text({
-                                text: rateTextState || 'Elige monedas y monto para ver la tasa.',
+                                id: 'al-cambio-rate-hero',
+                                text: rateText || 'Elige monedas y monto para ver la tasa.',
                                 size: 12,
                                 color: colors.onHeroSoft
                             }),
@@ -628,7 +630,7 @@ export const HomeScreen = () => {
                                             onPress: (value) => {
                                                 setFrom(value);
                                                 setManualRate('');
-                                                syncResult();
+                                                paintResult();
                                             }
                                         })
                                     })
@@ -646,7 +648,7 @@ export const HomeScreen = () => {
                                 fullWidth: true,
                                 onChange: (value) => {
                                     setAmount(value);
-                                    syncResult();
+                                    paintResult();
                                 }
                             })
                         ]
@@ -705,13 +707,13 @@ export const HomeScreen = () => {
                                             onPress: (value) => {
                                                 setTo(value);
                                                 setManualRate('');
-                                                syncResult();
+                                                paintResult();
                                             }
                                         })
                                     })
                                 ]
                             }),
-                            Text({ text: resultTextState, size: 32, weight: 700, color: colors.text })
+                            Text({ id: 'al-cambio-result-receive', text: resultText, size: 32, weight: 700, color: colors.text })
                         ]
                     })
                 }),
@@ -753,7 +755,7 @@ export const HomeScreen = () => {
                                 fullWidth: true,
                                 onChange: (value) => {
                                     setManualRate(value);
-                                    syncResult();
+                                    paintResult();
                                 }
                             }),
                             Text({
@@ -823,8 +825,8 @@ export const HomeScreen = () => {
                                         alignItems: 'flex-end',
                                         gap: 4,
                                         children: [
-                                            Text({ text: resultTextState, size: 14, weight: 600, color: colors.successStrong, align: 'right' }),
-                                            Text({ text: sourceTagState, size: 12, color: colors.textSecondary, align: 'right' })
+                                            Text({ id: 'al-cambio-result-activity', text: resultText, size: 14, weight: 600, color: colors.successStrong, align: 'right' }),
+                                            Text({ id: 'al-cambio-source-activity', text: sourceTag, size: 12, color: colors.textSecondary, align: 'right' })
                                         ]
                                     })
                                 ]
