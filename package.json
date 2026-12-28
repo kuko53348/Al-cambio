@@ -29,7 +29,8 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/ios": "^7.0.0",
-    "flet-box": "^1.0.0"
+    "flet-box": "^1.0.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",

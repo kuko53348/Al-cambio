@@ -89,3 +89,11 @@ findings back.
 | 2026-12-28T00:26:27.952Z | Al cambio | ✗ | ui | OFF_SCALE_SPACING, RAW_COLOR |
 | 2026-12-28T00:26:43.299Z | Al cambio | ✓ | — | — |
 | 2026-12-28T00:26:53.839Z | Al cambio | ✓ | — | — |
+| 2026-12-28T00:28:34.158Z | Al cambio | ✓ | — | — |
+| 2026-12-28T00:34:27.028Z | Al cambio | ✗ | api | UNKNOWN_EXPORT, UNKNOWN_PROP |
+| 2026-12-28T00:34:34.491Z | Al cambio | ✗ | api | UNKNOWN_EXPORT, UNKNOWN_PROP |
+| 2026-12-28T00:35:11.095Z | Al cambio | ✗ | api | UNKNOWN_EXPORT, UNKNOWN_PROP |
+| 2026-12-28T00:39:52.784Z | Al cambio | ✗ | api | UNKNOWN_EXPORT, UNKNOWN_PROP |
+| 2026-12-28T00:48:33.199Z | Al cambio | ✗ | lint, format, api | NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP |
+| 2026-12-28T00:48:37.885Z | Al cambio | ✗ | lint, format, api | NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP |
+| 2026-12-28T01:22:27.243Z | Al cambio | ✗ | syntax, lint, format, api | SYNTAX_ERROR, NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP |

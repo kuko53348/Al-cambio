@@ -8,10 +8,13 @@ import {
     Stack,
     Text,
     colors,
-    goTo,
-    useBreakpoint
+    goTo
 } from 'flet-box';
 import { APP_VERSION } from '../core/appInfo.js';
+
+// Breakpoint detection based on viewport width
+const isXs = window.innerWidth < 640;
+const isSm = window.innerWidth < 768;
 import { doodleBackgroundLight, doodleBackgroundDark } from '../database/doodles.js';
 import { getTheme } from 'flet-box';
 
