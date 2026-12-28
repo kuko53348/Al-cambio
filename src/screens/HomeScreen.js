@@ -181,13 +181,20 @@ const InfoRow = ({ label, value }) => Row({
 });
 
 export const HomeScreen = () => {
-    const [amount, setAmount] = useState('al-cambio-amount-v2', '1');
     const [from, setFrom] = useState('al-cambio-from-v2', 'USD');
     const [to, setTo] = useState('al-cambio-to-v2', 'CUP');
     const [toque, setToque] = useState('al-cambio-toque-v3', '934');
     const [manualRate, setManualRate] = useState('al-cambio-manual-rate-v1', '');
     const [bccSegment, setBccSegment] = useState('al-cambio-bcc-segment-v2', 'I');
     const [cupSource, setCupSource] = useState('al-cambio-cup-source-v3', 'toque');
+
+    const getAmount = () => {
+        try {
+            return localStorage.getItem('al-cambio-amount-v2') || '1';
+        } catch {
+            return '1';
+        }
+    };
 
     const swapCurrencies = () => {
         const nextFrom = getState('al-cambio-to-v2');
@@ -291,7 +298,7 @@ export const HomeScreen = () => {
                 ' · Referencia internacional no disponible.';
         }
 
-        const numericAmount = Number(getState('al-cambio-amount-v2')) || 0;
+        const numericAmount = Number(getAmount()) || 0;
         let resultText;
         let rateText;
         let sourceTag;
@@ -637,7 +644,7 @@ export const HomeScreen = () => {
                                 ]
                             }),
                             Input({
-                                value: amount,
+                                value: getAmount(),
                                 placeholder: '0.00',
                                 type: 'number',
                                 inputmode: 'decimal',
@@ -647,7 +654,9 @@ export const HomeScreen = () => {
                                 size: 'large',
                                 fullWidth: true,
                                 onChange: (value) => {
-                                    setAmount(value);
+                                    try {
+                                        localStorage.setItem('al-cambio-amount-v2', value);
+                                    } catch {}
                                     paintResult();
                                 }
                             })
