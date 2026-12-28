@@ -1,5 +1,5 @@
 // app.js - Blank template (welcome, framework home, Settings)
-import { runApp, Scaffold, Text, colors, ensureErrorReporter, useState, onBreakpointChange, currentBreakpoint } from 'flet-box';
+import { runApp, Scaffold, Text, colors, ensureErrorReporter, useState, onBreakpointChange, currentBreakpoint, FloatingActionButton } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -10,8 +10,8 @@ import { NavBar } from './components/NavBar.js';
 import { Sidebar } from './components/Sidebar.js';
 import { DrawerMenu } from './components/DrawerMenu.js';
 import { RootScreen } from './screens/RootScreen.js';
-import { HomeScreen } from './screens/HomeScreen.js';
-import { CounterScreen } from './screens/CounterScreen.js';
+import { HomeScreen, openRatesModal } from './screens/HomeScreen.js';
+import { CounterScreen, resetCounter } from './screens/CounterScreen.js';
 import { PreferencesScreen } from './screens/PreferencesScreen.js';
 
 // Fill appInfo.js with the repositories this project lives in: the error
@@ -25,8 +25,34 @@ ensureErrorReporter({
 
 const routes = {
     '/': { body: RootScreen, bottomBar: false },
-    '/cambio': { body: HomeScreen },
-    '/contador': { body: CounterScreen },
+    '/cambio': {
+        body: HomeScreen,
+        fab: FloatingActionButton({
+            icon: 'show_chart',
+            label: 'Tasas',
+            onPress: openRatesModal,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            'aria-label': 'Tasas',
+            position: 'absolute',
+            right: 0,
+            bottom: '80px'
+        })
+    },
+    '/contador': {
+        body: CounterScreen,
+        fab: FloatingActionButton({
+            icon: 'restart_alt',
+            label: 'Reiniciar',
+            onPress: resetCounter,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            'aria-label': 'Reiniciar conteo',
+            position: 'absolute',
+            right: 0,
+            bottom: '80px'
+        })
+    },
     '/ajustes': { body: PreferencesScreen }
 };
 

@@ -108,3 +108,10 @@ findings back.
 | 2026-12-28T02:02:30.710Z | Al cambio | ✓ | — | — |
 | 2026-12-28T02:06:14.079Z | Al cambio | ✓ | — | — |
 | 2026-12-28T02:07:00.673Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:09:31.225Z | Al cambio | ✗ | ui | UNLABELED_TOGGLE, UNLABELED_FIELD |
+| 2026-12-28T02:10:38.676Z | Al cambio | ✗ | ui | OFF_SCALE_SPACING |
+| 2026-12-28T02:10:44.549Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:11:36.567Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:15:54.727Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:16:03.495Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:17:11.817Z | Al cambio | ✓ | — | — |

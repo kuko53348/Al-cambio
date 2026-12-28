@@ -4,7 +4,7 @@ The handover file. Rewrite these lines as you work; do not append to them.
 Whoever opens this next may be a different model with no memory of this
 session, so "done" has to mean "verified" and "next" is a sentence, not a mood.
 
-**Doing:** nothing. Dark redesign + doodle background + API wiring verified.
+**Doing:** nothing. Ajustes screen rebuilt in Spanish, wired to theme/background/language/prefs; verified in browser.
 
 **Done and verified:**
 - `src/database/themes.js`: dark palette tuned to the reference (background #0a0a0d, card/surface #16161c, border rgba(255,255,255,.08), text #fff, textSecondary #8e8e99, primary #5b5ff2). Added tokens `heroFrom/heroTo/onHero/onHeroSoft/heroChip/heroShadow`, `chipBg`, `successSoft`, `navActiveBg/navActiveIcon/navInactive`, `coinOrange/coinGreen/coinBlue`. App opens in `setTheme('dark')` when no `fletbox-theme` is stored; the reader's choice in Ajustes still wins.
@@ -25,6 +25,10 @@ session, so "done" has to mean "verified" and "next" is a sentence, not a mood.
 - BCC conversion bug fixed in HomeScreen: unified values as USD per unit (`valueInUsd`). Before, BCC USD→CUP gave 1/24 instead of ×24. Verified with live proxy: BCC Seg. I USD→CUP = 24,00 CUP.
 - `rates.js`: BCC via same-origin proxy first, direct api.bc.gob.cu fallback (native), then international er-api (166 monedas, CORS *). Tested live: proxy /api/bc/tasas-de-cambio/activas returns 13 rows, run.sh SPA fallback and cache headers OK.
 
+**Ajustes propia (2026-12-27):** Replaced framework SettingsScreen with app-styled dark Ajustes (tema, fondo, sidebar pinned, rail, idioma, acerca de). Wiring verified in browser: theme persists & repaints (light gradients now pastel via GRADIENTS_LIGHT + subscribeTheme), background presets apply as screen gradient, switch saves uiPrefs and updates subtitle, language Dropdown uses {label,value} and updates live. Screens paint gradient: backgroundGradient() over bgColor with doodle layer.
+
+**Ajustes chrome rows (2026-12-27):** Ajustes incluye Iconos, Barra inferior, Barra adaptable y App bar; persisten en localStorage 'fletbox-ui' (uiAppearance en core/uiPrefs.js), espejan body.dataset y repintan BottomNav/Sidebar. El error "currentAppearance is not defined" fue por estados faltantes tras un reemplazo que no coincidio; corregido y verificado en :9090.
+
 **Not done / half-done:**
 - APP_REPO ya es kuko53348/Al-cambio; `fletbox.config.json` update.url: verificar si apunta a la URL real de GitHub Pages.
 - Sidebar/desktop layout was not visually checked after the token change (only the 514px mobile view via :9090).
@@ -35,4 +39,4 @@ session, so "done" has to mean "verified" and "next" is a sentence, not a mood.
 
 **Blocked:** none.
 
-**Updated:** 2026-12-27 · doodle background with blur + BCC API math fix + live API tested.
+**Updated:** 2026-12-27 · Ajustes rebuilt and wired (theme/background/language/nav prefs).

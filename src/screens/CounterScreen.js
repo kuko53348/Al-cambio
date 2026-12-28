@@ -1,6 +1,5 @@
 // screens/CounterScreen.js - conteo de efectivo con denominaciones por moneda
 import {
-    Button,
     Column,
     Container,
     Dropdown,
@@ -13,6 +12,7 @@ import {
     useWatchState,
     useState
 } from 'flet-box';
+import { backgroundGradient } from '../database/backgrounds.js';
 import { CURRENCIES, getDenominations } from '../core/currencies.js';
 
 const ALL_DENOMINATIONS = [
@@ -85,6 +85,10 @@ const DenominationRow = ({ denomination, currency, quantity, onQuantity, keyPref
     })
 });
 
+let resetCounterHandler = () => {};
+
+export const resetCounter = () => resetCounterHandler();
+
 export const CounterScreen = () => {
     const [currency, setCurrency] = useState('al-cambio-counter-currency', 'USD');
     const [resetKey, setResetKey] = useState('al-cambio-counter-reset', 0);
@@ -121,11 +125,20 @@ export const CounterScreen = () => {
     });
     useWatchState('al-cambio-counter-currency', updateTotal);
     useWatchState('al-cambio-counter-reset', updateTotal);
+
+    const resetCount = () => {
+        setResetKey((key) => key + 1);
+        ALL_DENOMINATIONS.forEach((denomination, index) => {
+            quantityStates[index][1](0);
+        });
+    };
+    resetCounterHandler = resetCount;
     updateTotal();
 
     return Container({
         flex: 1,
         bgColor: colors.background,
+        gradient: backgroundGradient(),
         bgImage: colors.doodleBackground,
         bgRepeat: 'repeat',
         bgSize: '380px auto',
@@ -226,20 +239,6 @@ export const CounterScreen = () => {
                         onQuantity: updateQuantity,
                         keyPrefix: currencyValue + '-' + resetValue
                     }))
-                }),
-
-                Button({
-                    text: 'Reiniciar conteo',
-                    variant: 'outlined',
-                    fullWidth: true,
-                    height: 48,
-                    borderRadius: 16,
-                    onPress: () => {
-                        setResetKey((key) => key + 1);
-                        ALL_DENOMINATIONS.forEach((denomination, index) => {
-                            quantityStates[index][1](0);
-                        });
-                    }
                 }),
 
                 Text({

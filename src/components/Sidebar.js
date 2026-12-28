@@ -9,7 +9,7 @@ import {
     goTo
 } from 'flet-box';
 
-import { uiPrefs, sidebarPinnedNow, currentRailPosition } from '../core/uiPrefs.js';
+import { uiPrefs, sidebarPinnedNow, currentRailPosition, uiAppearance } from '../core/uiPrefs.js';
 
 import { APP_NAME } from '../core/appInfo.js';
 
@@ -112,10 +112,29 @@ export const Sidebar = () => {
 
     const paintPanel = () => {
         const expanded = level() !== 'rail';
-        sidebar.update({
-            bgColor: expanded ? colors.surface : 'transparent',
-            borderRight: expanded ? '1px solid ' + colors.border : 'none'
-        });
+        const navTheme = uiAppearance.get().nav;
+        if (navTheme === 'glass') {
+            sidebar.update({
+                bgColor: expanded ? colors.glass : 'transparent',
+                borderRight: expanded ? '1px solid ' + colors.glassBorder : 'none',
+                backdropFilter: expanded ? 'blur(16px)' : 'none'
+            });
+        } else if (navTheme === 'rounded') {
+            sidebar.update({
+                bgColor: expanded ? colors.surface : 'transparent',
+                borderRight: 'none',
+                borderRadius: expanded ? 24 : 0,
+                margin: expanded ? 8 : 0
+            });
+        } else {
+            sidebar.update({
+                bgColor: expanded ? colors.surface : 'transparent',
+                borderRight: expanded ? '1px solid ' + colors.border : 'none',
+                backdropFilter: 'none',
+                borderRadius: 0,
+                margin: 0
+            });
+        }
     };
 
     const sync = () => {

@@ -16,9 +16,10 @@ import {
     colors,
     getState,
     goTo,
-    useWatchState,
+    saveRam,
     useState
 } from 'flet-box';
+import { backgroundGradient } from '../database/backgrounds.js';
 import { loadRates, refreshRates as refreshRemoteRates } from '../core/rates.js';
 import { CURRENCIES } from '../core/currencies.js';
 
@@ -165,23 +166,10 @@ export const HomeScreen = () => {
     const [amount, setAmount] = useState('al-cambio-amount-v2', '1');
     const [from, setFrom] = useState('al-cambio-from-v2', 'USD');
     const [to, setTo] = useState('al-cambio-to-v2', 'CUP');
-    const [rates, setRates] = useState('al-cambio-rates', null);
-    const [ratesStatus, setRatesStatus] = useState('al-cambio-rates-status', 'loading');
     const [toque, setToque] = useState('al-cambio-toque-v3', '934');
     const [manualRate, setManualRate] = useState('al-cambio-manual-rate-v1', '');
     const [bccSegment, setBccSegment] = useState('al-cambio-bcc-segment-v2', 'I');
     const [cupSource, setCupSource] = useState('al-cambio-cup-source-v3', 'toque');
-    const [refreshing, setRefreshing] = useState('al-cambio-refreshing', false);
-    const [resultText, setResultText] = useState('al-cambio-result', '—');
-    const [rateText, setRateText] = useState('al-cambio-rate', '');
-    const [cupRatesText, setCupRatesText] = useState('al-cambio-cup-rates', 'Cargando tasas…');
-    const [statusText, setStatusText] = useState('al-cambio-status', 'Cargando tasas…');
-    const [pairTitle, setPairTitle] = useState('al-cambio-pair-title', 'USD → CUP');
-    const [sourceTag, setSourceTag] = useState('al-cambio-source-tag', 'En vivo');
-    const [updatedLabel, setUpdatedLabel] = useState('al-cambio-updated-label', 'Cargando tasas…');
-    const [usdCardRate, setUsdCardRate] = useState('al-cambio-usd-card-rate', '—');
-    const [usdCardCaption, setUsdCardCaption] = useState('al-cambio-usd-card-caption', 'CUP por USD');
-    const [toqueCardRate, setToqueCardRate] = useState('al-cambio-toque-card-rate', '—');
 
     const swapCurrencies = () => {
         const nextFrom = getState('al-cambio-to-v2');
@@ -190,7 +178,6 @@ export const HomeScreen = () => {
         setTo(nextTo);
         setManualRate('');
     };
-
     const refreshResult = () => {
         const snapshot = getState('al-cambio-rates') || {};
         const bcc = snapshot.bcc || null;
@@ -218,9 +205,6 @@ export const HomeScreen = () => {
         const bccHas = (code) => code === 'CUP' || code === 'MLC' || !!bcc?.currencies?.[code];
         const useBcc = source === 'bcc' && bccHas(fromCode) && bccHas(toCode);
 
-        // Valor de 1 unidad de cada moneda expresado en USD. Asi se combinan
-        // las tres fuentes con la misma formula: BCC (CUP por unidad), toque
-        // manual (CUP por 1 USD) y referencia internacional (unidades por USD).
         const valueInUsd = (code) => {
             if (code === 'USD') return 1;
             const bccUsd = bccRate('USD');
@@ -252,83 +236,88 @@ export const HomeScreen = () => {
                 ? 'Toque manual + internacional'
                 : 'Referencia internacional';
 
-        // Tarjetas de tasas del dashboard
         const usdInfo = bcc?.currencies?.USD;
         const usdOfficial = segment === 'I' ? usdInfo?.official : segment === 'II' ? usdInfo?.public : usdInfo?.special;
-        setUsdCardRate(usdOfficial ? formatAmount(usdOfficial) : '—');
-        setUsdCardCaption('CUP por USD · Seg. ' + segment);
-        setToqueCardRate(manualToque > 0 ? formatAmount(manualToque) : '—');
-        setPairTitle(fromCode + ' → ' + toCode);
+        const usdCardRate = usdOfficial ? formatAmount(usdOfficial) : '—';
+        const usdCardCaption = 'CUP por USD · Seg. ' + segment;
+        const toqueCardRate = manualToque > 0 ? formatAmount(manualToque) : '—';
+        const pairTitle = fromCode + ' → ' + toCode;
 
         const usd = bcc?.currencies?.USD;
         const eur = bcc?.currencies?.EUR;
         if (usd && eur) {
-            setCupRatesText(
+            var cupRatesText =
                 'USD: ' + formatAmount(usd.official) + ' / ' + formatAmount(usd.public) + ' / ' + formatAmount(usd.special) +
                 '  ·  EUR: ' + formatAmount(eur.official) + ' / ' + formatAmount(eur.public) + ' / ' + formatAmount(eur.special) +
-                '  ·  ' + Object.keys(internationalRates).length + ' monedas internacionales'
-            );
+                '  ·  ' + Object.keys(internationalRates).length + ' monedas internacionales';
         } else {
-            setCupRatesText(
+            var cupRatesText =
                 'Sin datos del BCC; ' + Object.keys(internationalRates).length +
-                ' monedas internacionales disponibles. Usa la tasa manual del toque.'
-            );
+                ' monedas internacionales disponibles. Usa la tasa manual del toque.';
         }
 
         const statusWord = status === 'live' ? 'En vivo' : status === 'partial' ? 'Parcial' : status === 'cached' ? 'Caché' : 'Sin conexión';
-        setUpdatedLabel(statusWord + ' · ' + formatDate(snapshot.updatedAt));
+        const updatedLabel = statusWord + ' · ' + formatDate(snapshot.updatedAt);
 
+        let statusText;
         if (international?.usdEur) {
-            setStatusText(
+            statusText =
                 'BCC: ' + (status === 'live' ? 'actualizado' : status === 'partial' ? 'parcial' : 'sin datos') +
                 ' · ' + formatDate(snapshot.updatedAt) +
-                ' · Internacional: 1 USD = ' + formatRate(international.usdEur) + ' EUR (' + formatDate(international.date) + ')'
-            );
+                ' · Internacional: 1 USD = ' + formatRate(international.usdEur) + ' EUR (' + formatDate(international.date) + ')';
         } else {
-            setStatusText(
+            statusText =
                 'BCC: ' + (status === 'live' ? 'actualizado' : status === 'partial' ? 'parcial' : 'sin datos') +
                 ' · ' + formatDate(snapshot.updatedAt) +
-                ' · Referencia internacional no disponible.'
-            );
+                ' · Referencia internacional no disponible.';
         }
 
         const numericAmount = Number(getState('al-cambio-amount-v2')) || 0;
-        if (manualValid) {
-            setResultText(formatAmount(numericAmount * parsedManual) + ' ' + toCode);
-            setRateText('1 ' + fromCode + ' = ' + formatRate(parsedManual) + ' ' + toCode + ' (tasa manual)');
-            setSourceTag('Manual');
-            return;
-        }
+        let resultText;
+        let rateText;
+        let sourceTag;
 
-        if (!fromValue || !toValue) {
-            setResultText('—');
-            setRateText(
+        if (manualValid) {
+            resultText = formatAmount(numericAmount * parsedManual) + ' ' + toCode;
+            rateText = '1 ' + fromCode + ' = ' + formatRate(parsedManual) + ' ' + toCode + ' (tasa manual)';
+            sourceTag = 'Manual';
+        } else if (!fromValue || !toValue) {
+            resultText = '—';
+            rateText =
                 source === 'toque' && usesCup && !manualToque
                     ? 'Escribe la tasa del toque para CUP.'
-                    : 'Introduce una tasa válida para la conversión.'
-            );
-            setSourceTag(source === 'toque' && usesCup ? 'Toque' : 'Sin datos');
-            return;
+                    : 'Introduce una tasa válida para la conversión.';
+            sourceTag = source === 'toque' && usesCup ? 'Toque' : 'Sin datos';
+        } else {
+            const converted = (numericAmount * fromValue) / toValue;
+            const currentRate = fromValue / toValue;
+            resultText = formatAmount(converted) + ' ' + toCode;
+            rateText =
+                '1 ' + fromCode + ' = ' + formatRate(currentRate) + ' ' + toCode +
+                (usesCup || source === 'bcc' ? ' (' + sourceLabel + ')' : '');
+            sourceTag = useBcc ? 'BCC' : source === 'toque' && usesCup ? 'Toque' : 'Internacional';
         }
 
-        const converted = (numericAmount * fromValue) / toValue;
-        const currentRate = fromValue / toValue;
-        setResultText(formatAmount(converted) + ' ' + toCode);
-        setRateText(
-            '1 ' + fromCode + ' = ' + formatRate(currentRate) + ' ' + toCode +
-            (usesCup || source === 'bcc' ? ' (' + sourceLabel + ')' : '')
-        );
-        setSourceTag(useBcc ? 'BCC' : source === 'toque' && usesCup ? 'Toque' : 'Internacional');
+        return {
+            usdCardRate,
+            usdCardCaption,
+            toqueCardRate,
+            pairTitle,
+            cupRatesText,
+            updatedLabel,
+            statusText,
+            resultText,
+            rateText,
+            sourceTag,
+        };
     };
-
     const refresh = async() => {
-        setRefreshing(true);
         try {
             const next = await refreshRemoteRates();
-            setRates(next.rates);
-            setRatesStatus(next.status);
-        } finally {
-            setRefreshing(false);
+            saveRam('al-cambio-rates', next.rates);
+            saveRam('al-cambio-rates-status', next.status);
+        } catch {
+            saveRam('al-cambio-rates-status', 'offline');
         }
     };
 
@@ -417,24 +406,19 @@ export const HomeScreen = () => {
         ratesBootStarted = true;
         setTimeout(() => {
             loadRates().then((next) => {
-                setRates(next.rates);
-                setRatesStatus(next.status);
+                saveRam('al-cambio-rates', next.rates);
+                saveRam('al-cambio-rates-status', next.status);
             }).catch (() => {
-                setRatesStatus('offline');
+                saveRam('al-cambio-rates-status', 'offline');
             });
         }, 0);
     }
 
-    useWatchState('al-cambio-amount-v2', refreshResult);
-    useWatchState('al-cambio-from-v2', refreshResult);
-    useWatchState('al-cambio-to-v2', refreshResult);
-    useWatchState('al-cambio-rates', refreshResult);
-    useWatchState('al-cambio-rates-status', refreshResult);
-    useWatchState('al-cambio-toque-v3', refreshResult);
-    useWatchState('al-cambio-bcc-segment-v2', refreshResult);
-    useWatchState('al-cambio-cup-source-v3', refreshResult);
-    useWatchState('al-cambio-manual-rate-v1', refreshResult);
-    refreshResult();
+    const derived = refreshResult();
+    const {
+        usdCardRate, usdCardCaption, toqueCardRate, pairTitle,
+        cupRatesText, updatedLabel, statusText, resultText, rateText, sourceTag,
+    } = derived;
 
     const fromValue = String(getState('al-cambio-from-v2') || 'USD');
     const toValue = String(getState('al-cambio-to-v2') || 'CUP');
@@ -464,16 +448,20 @@ export const HomeScreen = () => {
     return Container({
         flex: 1,
         bgColor: colors.background,
+        gradient: backgroundGradient(),
         bgImage: colors.doodleBackground,
         bgRepeat: 'repeat',
         bgSize: '380px auto',
         bgBlur: 3,
         child: Column({
             flex: 1,
+            width: '100%',
             minHeight: 0,
             overflow: 'auto',
             gap: 12,
             padding: 16,
+            maxWidth: 540,
+            alignSelf: 'center',
             children: [
                 // Header: saludo + campana
                 Row({
@@ -560,19 +548,7 @@ export const HomeScreen = () => {
                     gap: 8,
                     alignItems: 'center',
                     children: [
-                        Container({ flex: 1, minWidth: 0, child: quickPairs }),
-                        Container({
-                            width: 48,
-                            height: 48,
-                            borderRadius: 16,
-                            bgColor: colors.card,
-                            border: '1px solid ' + colors.border,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            onPress: () => openRatesPanel(),
-                            child: Icon({ name: 'show_chart', size: 22, color: colors.text })
-                        })
+                        Container({ flex: 1, minWidth: 0, child: quickPairs })
                     ]
                 }),
 

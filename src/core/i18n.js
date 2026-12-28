@@ -58,7 +58,7 @@ export const LANGUAGES = [
     { id: 'fil', label: 'Filipino' }
 ];
 
-const [language, setLanguage] = useState('template-language', Storage.getData('language') || 'en');
+const [language, setLanguage] = useState('template-language', Storage.getData('language') || 'es');
 
 export const currentLanguage = () => language;
 

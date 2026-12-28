@@ -47,3 +47,41 @@ export const currentRailPosition = () => {
             return 'center';
     }
 };
+
+// ── Apariencia del chrome (misma forma que fletbox-ui del framework) ───────
+// Iconos, barra inferior, barra adaptable (lateral) y app bar. Se guardan en
+// localStorage y se reflejan en <body data-…> para que CSS/framework las lean.
+const APPEARANCE_KEY = 'fletbox-ui';
+const APPEARANCE_DEFAULTS = { icons: 'filled', bartheme: 'solid', nav: 'solid', appbar: 'solid' };
+const appearanceListeners = new Set();
+let appearance = { ...APPEARANCE_DEFAULTS };
+try {
+    const stored = getData(APPEARANCE_KEY) || {};
+    if (stored && typeof stored === 'object') Object.assign(appearance, stored);
+} catch {
+    // Sin almacenamiento: valores por defecto.
+}
+const applyAppearance = () => {
+    if (typeof document === 'undefined' || !document.body) return;
+    for (const key of Object.keys(APPEARANCE_DEFAULTS)) {
+        if (appearance[key]) document.body.dataset[key] = appearance[key];
+    }
+};
+applyAppearance();
+export const uiAppearance = {
+    get: () => ({ ...appearance }),
+    set(patch) {
+        appearance = { ...appearance, ...patch };
+        try {
+            saveData(APPEARANCE_KEY, appearance);
+        } catch {
+            // Sesión solamente.
+        }
+        applyAppearance();
+        for (const listener of [...appearanceListeners]) listener(appearance);
+    },
+    subscribe(listener) {
+        appearanceListeners.add(listener);
+        return () => appearanceListeners.delete (listener);
+    }
+};

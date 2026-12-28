@@ -9,6 +9,7 @@ import {
     colors,
     goTo
 } from 'flet-box';
+import { backgroundGradient } from '../database/backgrounds.js';
 import { APP_VERSION } from '../core/appInfo.js';
 
 const HERO_GRADIENT = 'linear-gradient(135deg, ' + colors.heroFrom + ' 0%, ' + colors.heroTo + ' 100%)';
@@ -40,6 +41,7 @@ const IntroRow = ({ icon, title, body }) => Row({
 export const RootScreen = () => Container({
     flex: 1,
     bgColor: colors.background,
+    gradient: backgroundGradient(),
     bgImage: colors.doodleBackground,
     bgRepeat: 'repeat',
     bgSize: '380px auto',
