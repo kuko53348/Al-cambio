@@ -97,3 +97,14 @@ findings back.
 | 2026-12-28T00:48:33.199Z | Al cambio | ✗ | lint, format, api | NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP |
 | 2026-12-28T00:48:37.885Z | Al cambio | ✗ | lint, format, api | NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP |
 | 2026-12-28T01:22:27.243Z | Al cambio | ✗ | syntax, lint, format, api | SYNTAX_ERROR, NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP |
+| 2026-12-28T01:56:14.648Z | Al cambio | ✗ | format, ui | FORMAT_NEEDED, UNLABELED_FIELD |
+| 2026-12-28T01:56:23.861Z | Al cambio | ✓ | — | — |
+| 2026-12-28T01:57:04.877Z | Al cambio | ✓ | — | — |
+| 2026-12-28T01:58:43.124Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:00:45.892Z | Al cambio | ✗ | ui | LOW_CONTRAST |
+| 2026-12-28T02:00:51.535Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:01:09.096Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:01:41.170Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:02:30.710Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:06:14.079Z | Al cambio | ✓ | — | — |
+| 2026-12-28T02:07:00.673Z | Al cambio | ✓ | — | — |

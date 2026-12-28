@@ -1,5 +1,5 @@
 // app.js - Blank template (welcome, framework home, Settings)
-import { runApp, Scaffold, Container, Text, colors, ensureErrorReporter, useState, onBreakpointChange, currentBreakpoint, FloatingActionButton } from 'flet-box';
+import { runApp, Scaffold, Text, colors, ensureErrorReporter, useState, onBreakpointChange, currentBreakpoint } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -10,7 +10,7 @@ import { NavBar } from './components/NavBar.js';
 import { Sidebar } from './components/Sidebar.js';
 import { DrawerMenu } from './components/DrawerMenu.js';
 import { RootScreen } from './screens/RootScreen.js';
-import { HomeScreen, openRatesModal } from './screens/HomeScreen.js';
+import { HomeScreen } from './screens/HomeScreen.js';
 import { CounterScreen } from './screens/CounterScreen.js';
 import { PreferencesScreen } from './screens/PreferencesScreen.js';
 
@@ -25,19 +25,7 @@ ensureErrorReporter({
 
 const routes = {
     '/': { body: RootScreen, bottomBar: false },
-    '/cambio': {
-        body: HomeScreen,
-        fab: Container({
-            position: 'absolute',
-            right: 16,
-            bottom: 80,
-            child: FloatingActionButton({
-                icon: 'currency_exchange',
-                label: 'Tasas',
-                onPress: openRatesModal
-            })
-        })
-    },
+    '/cambio': { body: HomeScreen },
     '/contador': { body: CounterScreen },
     '/ajustes': { body: PreferencesScreen }
 };

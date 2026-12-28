@@ -1,6 +1,6 @@
-// screens/HomeScreen.js - convertidor de divisas profesional
-// Concepto financiero: header + tarjeta hero de resultado + acciones rápidas +
-// chips de categoría + lista de activos en dos columnas + actividad reciente.
+// screens/HomeScreen.js - dashboard de cambio con la UI financiera oscura
+// Header + tarjeta hero degradada con acciones rápidas + chips de pares +
+// tarjetas de tasas + tarjetas Enviar/Recibir + actividad reciente.
 import {
     Button,
     Column,
@@ -11,17 +11,16 @@ import {
     Input,
     Modal,
     Row,
-    Stack,
+    Tabs,
     Text,
     colors,
     getState,
+    goTo,
     useWatchState,
     useState
 } from 'flet-box';
 import { loadRates, refreshRates as refreshRemoteRates } from '../core/rates.js';
 import { CURRENCIES } from '../core/currencies.js';
-import { doodleBackgroundLight, doodleBackgroundDark } from '../database/doodles.js';
-import { getTheme } from 'flet-box';
 
 const SEGMENTS = [
     { label: 'Segmento I — Estatal', value: 'I' },
@@ -32,6 +31,13 @@ const SEGMENTS = [
 const CUP_SOURCES = [
     { label: 'Tasa del BCC', value: 'bcc' },
     { label: 'Toque (informal/manual)', value: 'toque' }
+];
+
+const PAIRS = [
+    { label: 'USD/CUP', from: 'USD', to: 'CUP' },
+    { label: 'EUR/CUP', from: 'EUR', to: 'CUP' },
+    { label: 'MLC/CUP', from: 'MLC', to: 'CUP' },
+    { label: 'USD/EUR', from: 'USD', to: 'EUR' }
 ];
 
 const formatAmount = (value) => {
@@ -86,89 +92,72 @@ const getHelpDialog = () => {
     return helpDialog;
 };
 
-const QuickAction = ({ icon, label, onPress }) => Container({
-    flex: 1,
+const QuickAction = ({ icon, label, onPress }) => Column({
     alignItems: 'center',
     gap: 8,
-    child: Column({
-        alignItems: 'center',
-        gap: 8,
-        children: [
-            Container({
-                width: 48,
-                height: 48,
-                borderRadius: 999,
-                bgColor: colors.surface,
-                border: '1px solid ' + colors.border,
-                child: Button({
-                    icon: icon,
-                    variant: 'text',
-                    'aria-label': label,
-                    onPress: onPress
-                })
-            }),
-            Text({ text: label, size: 12, color: colors.textSecondary })
-        ]
-    })
-});
-
-const AssetRow = ({ symbol, name, amount, variation }) => Container({
-    padding: 12,
-    borderRadius: 16,
-    bgColor: colors.surface,
-    border: '1px solid ' + colors.border,
-    child: Row({
-        gap: 8,
-        alignItems: 'center',
-        children: [
-            Container({
-                width: 36,
-                height: 36,
-                borderRadius: 999,
-                bgColor: colors.primary,
-                child: Text({ text: symbol.substring(0, 2), size: 12, weight: 700, color: colors.onPrimary, align: 'center' })
-            }),
-            Column({
-                flex: 1,
-                gap: 4,
-                children: [
-                    Text({ text: symbol, size: 14, weight: 600, color: colors.text }),
-                    Text({ text: name, size: 12, color: colors.textSecondary })
-                ]
-            }),
-            Column({
-                alignItems: 'flex-end',
-                gap: 4,
-                children: [
-                    Text({ text: amount, size: 14, weight: 600, color: colors.text }),
-                    Text({ text: variation, size: 12, color: colors.textSecondary })
-                ]
-            })
-        ]
-    })
-});
-
-const ActivityRow = ({ title, date, amount }) => Row({
-    gap: 12,
-    alignItems: 'center',
+    flex: 1,
     children: [
         Container({
-            width: 36,
-            height: 36,
+            width: 48,
+            height: 48,
             borderRadius: 999,
-            bgColor: colors.surface,
-            border: '1px solid ' + colors.border,
-            child: Icon({ name: 'swap_horiz', size: 18, color: colors.primary })
+            bgColor: colors.heroChip,
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            onPress,
+            child: Icon({ name: icon, size: 22, color: colors.onHero })
         }),
-        Column({
-            flex: 1,
-            gap: 4,
-            children: [
-                Text({ text: title, size: 14, weight: 500, color: colors.text }),
-                Text({ text: date, size: 12, color: colors.textSecondary })
-            ]
-        }),
-        Text({ text: amount, size: 14, weight: 600, color: colors.text })
+        Text({ text: label, size: 12, color: colors.onHeroSoft, align: 'center' })
+    ]
+});
+
+const CoinBadge = ({ icon, bgColor }) => Container({
+    width: 40,
+    height: 40,
+    borderRadius: 999,
+    bgColor,
+    alignItems: 'center',
+    justifyContent: 'center',
+    child: Icon({ name: icon, size: 20, color: colors.onHero })
+});
+
+const RateCard = ({ icon, badgeBg, title, value, caption, tag }) => Container({
+    flex: 1,
+    padding: 12,
+    borderRadius: 20,
+    bgColor: colors.card,
+    border: '1px solid ' + colors.border,
+    child: Column({
+        gap: 8,
+        children: [
+            Row({
+                justify: 'space-between',
+                alignItems: 'center',
+                children: [
+                    CoinBadge({ icon, bgColor: badgeBg }),
+                    Container({
+                        padding: '4px 8px',
+                        borderRadius: 999,
+                        bgColor: colors.successSoft,
+                        child: Text({ text: tag, size: 12, weight: 600, color: colors.successStrong })
+                    })
+                ]
+            }),
+            Text({ text: title, size: 14, weight: 600, color: colors.textSecondary }),
+            Text({ text: value, size: 18, weight: 700, color: colors.text }),
+            Text({ text: caption, size: 12, color: colors.textSecondary })
+        ]
+    })
+});
+
+const InfoRow = ({ label, value }) => Row({
+    gap: 12,
+    justify: 'space-between',
+    alignItems: 'center',
+    children: [
+        Text({ text: label, size: 12, color: colors.textSecondary }),
+        Text({ text: value, size: 12, weight: 500, color: colors.text, align: 'right', flex: 1, lineClamp: 1 })
     ]
 });
 
@@ -187,6 +176,20 @@ export const HomeScreen = () => {
     const [rateText, setRateText] = useState('al-cambio-rate', '');
     const [cupRatesText, setCupRatesText] = useState('al-cambio-cup-rates', 'Cargando tasas…');
     const [statusText, setStatusText] = useState('al-cambio-status', 'Cargando tasas…');
+    const [pairTitle, setPairTitle] = useState('al-cambio-pair-title', 'USD → CUP');
+    const [sourceTag, setSourceTag] = useState('al-cambio-source-tag', 'En vivo');
+    const [updatedLabel, setUpdatedLabel] = useState('al-cambio-updated-label', 'Cargando tasas…');
+    const [usdCardRate, setUsdCardRate] = useState('al-cambio-usd-card-rate', '—');
+    const [usdCardCaption, setUsdCardCaption] = useState('al-cambio-usd-card-caption', 'CUP por USD');
+    const [toqueCardRate, setToqueCardRate] = useState('al-cambio-toque-card-rate', '—');
+
+    const swapCurrencies = () => {
+        const nextFrom = getState('al-cambio-to-v2');
+        const nextTo = getState('al-cambio-from-v2');
+        setFrom(nextFrom);
+        setTo(nextTo);
+        setManualRate('');
+    };
 
     const refreshResult = () => {
         const snapshot = getState('al-cambio-rates') || {};
@@ -215,26 +218,47 @@ export const HomeScreen = () => {
         const bccHas = (code) => code === 'CUP' || code === 'MLC' || !!bcc?.currencies?.[code];
         const useBcc = source === 'bcc' && bccHas(fromCode) && bccHas(toCode);
 
-        const unitsFor = (code) => {
-            if (code === 'CUP') {
-                if (source === 'toque') return manualToque;
-                if (useBcc) return 1;
-                return internationalRates.CUP ?? 1;
+        // Valor de 1 unidad de cada moneda expresado en USD. Asi se combinan
+        // las tres fuentes con la misma formula: BCC (CUP por unidad), toque
+        // manual (CUP por 1 USD) y referencia internacional (unidades por USD).
+        const valueInUsd = (code) => {
+            if (code === 'USD') return 1;
+            const bccUsd = bccRate('USD');
+
+            if (code === 'CUP' && source === 'toque') {
+                return manualToque > 0 ? 1 / manualToque : null;
             }
-            if (useBcc) return bccRate(code);
-            if (fromCode === 'CUP' || toCode === 'CUP') {
-                return internationalRates[code] ?? bccRate(code);
+
+            if (useBcc && bccUsd > 0) {
+                const rate = bccRate(code);
+                if (rate && rate > 0) return rate / bccUsd;
             }
-            return internationalRates[code] ?? bccRate(code);
+
+            const intl = internationalRates[code];
+            if (intl && intl > 0) return 1 / intl;
+
+            if (bccUsd > 0) {
+                const rate = bccRate(code);
+                if (rate && rate > 0) return rate / bccUsd;
+            }
+            return null;
         };
 
-        const fromRate = unitsFor(fromCode);
-        const toRate = unitsFor(toCode);
+        const fromValue = valueInUsd(fromCode);
+        const toValue = valueInUsd(toCode);
         const sourceLabel = useBcc
             ? `BCC segmento ${segment}`
             : source === 'toque' && usesCup
                 ? 'Toque manual + internacional'
                 : 'Referencia internacional';
+
+        // Tarjetas de tasas del dashboard
+        const usdInfo = bcc?.currencies?.USD;
+        const usdOfficial = segment === 'I' ? usdInfo?.official : segment === 'II' ? usdInfo?.public : usdInfo?.special;
+        setUsdCardRate(usdOfficial ? formatAmount(usdOfficial) : '—');
+        setUsdCardCaption('CUP por USD · Seg. ' + segment);
+        setToqueCardRate(manualToque > 0 ? formatAmount(manualToque) : '—');
+        setPairTitle(fromCode + ' → ' + toCode);
 
         const usd = bcc?.currencies?.USD;
         const eur = bcc?.currencies?.EUR;
@@ -250,6 +274,9 @@ export const HomeScreen = () => {
                 ' monedas internacionales disponibles. Usa la tasa manual del toque.'
             );
         }
+
+        const statusWord = status === 'live' ? 'En vivo' : status === 'partial' ? 'Parcial' : status === 'cached' ? 'Caché' : 'Sin conexión';
+        setUpdatedLabel(statusWord + ' · ' + formatDate(snapshot.updatedAt));
 
         if (international?.usdEur) {
             setStatusText(
@@ -269,26 +296,29 @@ export const HomeScreen = () => {
         if (manualValid) {
             setResultText(formatAmount(numericAmount * parsedManual) + ' ' + toCode);
             setRateText('1 ' + fromCode + ' = ' + formatRate(parsedManual) + ' ' + toCode + ' (tasa manual)');
+            setSourceTag('Manual');
             return;
         }
 
-        if (!fromRate || !toRate) {
+        if (!fromValue || !toValue) {
             setResultText('—');
             setRateText(
                 source === 'toque' && usesCup && !manualToque
                     ? 'Escribe la tasa del toque para CUP.'
                     : 'Introduce una tasa válida para la conversión.'
             );
+            setSourceTag(source === 'toque' && usesCup ? 'Toque' : 'Sin datos');
             return;
         }
 
-        const converted = (numericAmount / fromRate) * toRate;
-        const currentRate = toRate / fromRate;
+        const converted = (numericAmount * fromValue) / toValue;
+        const currentRate = fromValue / toValue;
         setResultText(formatAmount(converted) + ' ' + toCode);
         setRateText(
             '1 ' + fromCode + ' = ' + formatRate(currentRate) + ' ' + toCode +
             (usesCup || source === 'bcc' ? ' (' + sourceLabel + ')' : '')
         );
+        setSourceTag(useBcc ? 'BCC' : source === 'toque' && usesCup ? 'Toque' : 'Internacional');
     };
 
     const refresh = async() => {
@@ -344,7 +374,9 @@ export const HomeScreen = () => {
                 onChange: (value) => setToque(value)
             }),
             Button({
-                text: refreshing ? 'Actualizando…' : 'Actualizar',
+                text: 'Actualizar',
+                variant: 'outlined',
+                fullWidth: true,
                 onPress: async() => {
                     await refresh();
                     if (ratesModal) ratesModal.updateContent(buildRatesPanel());
@@ -404,20 +436,38 @@ export const HomeScreen = () => {
     useWatchState('al-cambio-manual-rate-v1', refreshResult);
     refreshResult();
 
-    const theme = getTheme();
-    const doodleBg = theme === 'dark' ? doodleBackgroundDark : doodleBackgroundLight;
+    const fromValue = String(getState('al-cambio-from-v2') || 'USD');
+    const toValue = String(getState('al-cambio-to-v2') || 'CUP');
+    const initialPair = Math.max(0, PAIRS.findIndex((pair) => pair.from === fromValue && pair.to === toValue));
+
+    const quickPairs = Tabs({
+        tabs: PAIRS.map((pair) => ({ label: pair.label })),
+        children: PAIRS.map(() => Container({ height: 0, padding: 0 })),
+        activeIndex: initialPair,
+        onChange: (index) => {
+            const pair = PAIRS[index];
+            if (!pair) return;
+            setFrom(pair.from);
+            setTo(pair.to);
+            setManualRate('');
+        },
+        variant: 'pills',
+        size: 'small',
+        fullWidth: true,
+        borderRadius: 16,
+        bgColor: colors.card,
+        color: colors.primary,
+        textColor: colors.textSecondary,
+        showDivider: false
+    });
 
     return Container({
         flex: 1,
-        bgColor: colors.glass,
-        bgImage:
-            'linear-gradient(180deg, rgba(9, 12, 20, 0.55) 0%, rgba(9, 12, 20, 0.75) 55%, rgba(9, 12, 20, 0.90) 100%), ' +
-            `url("${doodleBg}")`,
-        backdropFilter: `blur(24px)`,
-        bgSize: 'cover',
-        bgPosition: 'center',
-        bgRepeat: 'no-repeat',
-        bgBlur: 8,
+        bgColor: colors.background,
+        bgImage: colors.doodleBackground,
+        bgRepeat: 'repeat',
+        bgSize: '380px auto',
+        bgBlur: 3,
         child: Column({
             flex: 1,
             minHeight: 0,
@@ -425,99 +475,210 @@ export const HomeScreen = () => {
             gap: 12,
             padding: 16,
             children: [
-                // Header
+                // Header: saludo + campana
+                Row({
+                    justify: 'space-between',
+                    alignItems: 'center',
+                    children: [
+                        Row({
+                            gap: 12,
+                            alignItems: 'center',
+                            children: [
+                                Container({
+                                    width: 48,
+                                    height: 48,
+                                    borderRadius: 999,
+                                    bgColor: colors.chipBg,
+                                    border: '1px solid ' + colors.border,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    child: Icon({ name: 'person', size: 22, color: colors.text })
+                                }),
+                                Column({
+                                    gap: 4,
+                                    children: [
+                                        Text({ text: 'Hola', size: 12, color: colors.textSecondary }),
+                                        Text({ text: 'Al cambio', size: 18, weight: 700, color: colors.text })
+                                    ]
+                                })
+                            ]
+                        }),
+                        Container({
+                            width: 48,
+                            height: 48,
+                            borderRadius: 999,
+                            bgColor: colors.card,
+                            border: '1px solid ' + colors.border,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            onPress: () => openRatesPanel(),
+                            child: Icon({ name: 'notifications_none', size: 22, color: colors.text })
+                        })
+                    ]
+                }),
+
+                // Tarjeta hero degradada: resultado + acciones rápidas
                 Container({
-                    child: Row({
-                        justify: 'space-between',
+                    padding: 16,
+                    borderRadius: 24,
+                    gradient: `linear-gradient(135deg, ${colors.heroFrom} 0%, ${colors.heroTo} 100%)`,
+                    shadow: '0 12px 32px ' + colors.heroShadow,
+                    child: Column({
+                        gap: 12,
                         children: [
-                            Column({
-                                gap: 4,
+                            Row({
+                                gap: 8,
+                                alignItems: 'center',
                                 children: [
-                                    Text({ text: 'Hola', size: 14, color: colors.textSecondary }),
-                                    Text({ text: 'Al cambio', size: 24, weight: 700, color: colors.text })
+                                    Text({ text: 'Resultado', size: 12, weight: 500, color: colors.onHeroSoft }),
+                                    Icon({ name: 'visibility', size: 16, color: colors.onHeroSoft })
                                 ]
                             }),
-                            Container({
-                                width: 44,
-                                height: 44,
-                                borderRadius: 999,
-                                bgColor: colors.surface,
-                                border: '1px solid ' + colors.border,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                child: Icon({ name: 'person', size: 22, color: colors.primary })
-                            })
-                        ]
-                    })
-                }),
-
-                // Hero result card (gradient blue-violet)
-                Container({
-                    padding: 24,
-                    borderRadius: 24,
-                    gradient: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)',
-                    shadow: '0 12px 32px rgba(79, 70, 229, 0.28)',
-                    child: Column({
-                        gap: 8,
-                        children: [
-                            Text({ text: 'Resultado', size: 14, color: 'white', weight: 500 }),
-                            Text({
-                                text: resultText,
-                                size: 40,
-                                weight: 700,
-                                color: 'white'
-                            }),
+                            Text({ text: resultText, size: 32, weight: 700, color: colors.onHero }),
                             Text({
                                 text: rateText || 'Elige monedas y monto para ver la tasa.',
-                                size: 14,
-                                color: 'white'
+                                size: 12,
+                                color: colors.onHeroSoft
+                            }),
+                            Row({
+                                gap: 8,
+                                marginTop: 8,
+                                children: [
+                                    QuickAction({ icon: 'swap_vert', label: 'Intercambiar', onPress: swapCurrencies }),
+                                    QuickAction({ icon: 'show_chart', label: 'Tasas', onPress: () => openRatesPanel() }),
+                                    QuickAction({ icon: 'account_balance', label: 'Contador', onPress: () => goTo('/contador') }),
+                                    QuickAction({ icon: 'settings', label: 'Ajustes', onPress: () => goTo('/ajustes') })
+                                ]
                             })
                         ]
                     })
                 }),
 
-                // Conversion form
+                // Chips de pares rápidos + botón de tasas
+                Row({
+                    gap: 8,
+                    alignItems: 'center',
+                    children: [
+                        Container({ flex: 1, minWidth: 0, child: quickPairs }),
+                        Container({
+                            width: 48,
+                            height: 48,
+                            borderRadius: 16,
+                            bgColor: colors.card,
+                            border: '1px solid ' + colors.border,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            onPress: () => openRatesPanel(),
+                            child: Icon({ name: 'show_chart', size: 22, color: colors.text })
+                        })
+                    ]
+                }),
+
+                // Tarjeta Enviar
                 Container({
-                    padding: 18,
+                    padding: 16,
                     borderRadius: 20,
-                    bgColor: colors.surface,
+                    bgColor: colors.card,
                     border: '1px solid ' + colors.border,
                     child: Column({
                         gap: 12,
                         children: [
-                            Text({ text: 'Convertir', size: 18, weight: 600, color: colors.text }),
+                            Row({
+                                justify: 'space-between',
+                                alignItems: 'center',
+                                children: [
+                                    Text({ text: 'Enviar', size: 12, color: colors.textSecondary }),
+                                    Text({ text: 'Monto', size: 12, color: colors.textSecondary })
+                                ]
+                            }),
+                            Row({
+                                gap: 8,
+                                alignItems: 'center',
+                                children: [
+                                    CoinBadge({ icon: 'payments', bgColor: colors.coinOrange }),
+                                    Container({
+                                        flex: 1,
+                                        minWidth: 0,
+                                        child: Dropdown({
+                                            label: 'Desde',
+                                            value: from,
+                                            options: CURRENCIES,
+                                            variant: 'filled',
+                                            onPress: (value) => {
+                                                setFrom(value);
+                                                setManualRate('');
+                                            }
+                                        })
+                                    })
+                                ]
+                            }),
                             Input({
-                                label: 'Monto',
                                 value: amount,
                                 placeholder: '0.00',
                                 type: 'number',
                                 inputmode: 'decimal',
                                 min: 0,
                                 step: '0.01',
+                                variant: 'filled',
+                                size: 'large',
                                 fullWidth: true,
                                 onChange: (value) => setAmount(value)
+                            })
+                        ]
+                    })
+                }),
+
+                // Botón central de intercambio
+                Row({
+                    justifyContent: 'center',
+                    children: [
+                        Container({
+                            width: 48,
+                            height: 48,
+                            borderRadius: 999,
+                            bgColor: colors.background,
+                            border: '1px solid ' + colors.border,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            onPress: swapCurrencies,
+                            child: Icon({ name: 'swap_vert', size: 22, color: colors.text })
+                        })
+                    ]
+                }),
+
+                // Tarjeta Recibir
+                Container({
+                    padding: 16,
+                    borderRadius: 20,
+                    bgColor: colors.card,
+                    border: '1px solid ' + colors.border,
+                    child: Column({
+                        gap: 12,
+                        children: [
+                            Row({
+                                justify: 'space-between',
+                                alignItems: 'center',
+                                children: [
+                                    Text({ text: 'Recibir', size: 12, color: colors.textSecondary }),
+                                    Text({ text: 'Resultado', size: 12, color: colors.textSecondary })
+                                ]
                             }),
                             Row({
-                                gap: 12,
+                                gap: 8,
+                                alignItems: 'center',
                                 children: [
+                                    CoinBadge({ icon: 'swap_horiz', bgColor: colors.coinGreen }),
                                     Container({
                                         flex: 1,
-                                        child: Dropdown({
-                                            label: 'Desde',
-                                            value: from,
-                                            options: CURRENCIES,
-                                            onPress: (value) => {
-                                                setFrom(value);
-                                                setManualRate('');
-                                            }
-                                        })
-                                    }),
-                                    Container({
-                                        flex: 1,
+                                        minWidth: 0,
                                         child: Dropdown({
                                             label: 'Hasta',
                                             value: to,
                                             options: CURRENCIES,
+                                            variant: 'filled',
                                             onPress: (value) => {
                                                 setTo(value);
                                                 setManualRate('');
@@ -526,63 +687,125 @@ export const HomeScreen = () => {
                                     })
                                 ]
                             }),
+                            Text({ text: resultText, size: 32, weight: 700, color: colors.text })
+                        ]
+                    })
+                }),
+
+                // Botón principal degradado
+                Button({
+                    text: 'Actualizar tasas',
+                    icon: 'sync',
+                    gradient: `linear-gradient(135deg, ${colors.heroFrom} 0%, ${colors.heroTo} 100%)`,
+                    color: colors.onHero,
+                    fullWidth: true,
+                    height: 48,
+                    borderRadius: 16,
+                    onPress: async() => {
+                        await refresh();
+                        if (ratesModal) ratesModal.updateContent(buildRatesPanel());
+                    }
+                }),
+
+                // Tarjeta de tasa manual
+                Container({
+                    padding: 16,
+                    borderRadius: 20,
+                    bgColor: colors.card,
+                    border: '1px solid ' + colors.border,
+                    child: Column({
+                        gap: 8,
+                        children: [
+                            Text({ text: 'Tasa manual (opcional)', size: 12, color: colors.textSecondary }),
                             Input({
-                                label: 'Tasa manual',
                                 value: manualRate,
                                 placeholder: 'Vacío = tasa automática',
-                                helper: 'Cuántas unidades de destino vale 1 de origen.',
                                 type: 'number',
                                 inputmode: 'decimal',
                                 min: 0,
                                 step: '0.0001',
                                 clearable: true,
+                                variant: 'filled',
                                 fullWidth: true,
                                 onChange: (value) => setManualRate(value)
                             }),
-                            Button({
-                                text: 'Intercambiar',
-                                icon: 'swap_vert',
-                                variant: 'outlined',
-                                height: 44,
-                                textAlign: 'center',
-                                onPress: () => {
-                                    const nextFrom = getState('al-cambio-to-v2');
-                                    const nextTo = getState('al-cambio-from-v2');
-                                    setFrom(nextFrom);
-                                    setTo(nextTo);
-                                    setManualRate('');
-                                }
+                            Text({
+                                text: 'Cuántas unidades de destino vale 1 de origen.',
+                                size: 12,
+                                color: colors.textSecondary
                             })
                         ]
                     })
                 }),
 
-                // Rates status
+                // Tarjetas de tasas (USD BCC / Toque)
+                Row({
+                    gap: 12,
+                    children: [
+                        RateCard({
+                            icon: 'attach_money',
+                            badgeBg: colors.coinOrange,
+                            title: 'USD · BCC',
+                            value: usdCardRate,
+                            caption: usdCardCaption,
+                            tag: 'BCC'
+                        }),
+                        RateCard({
+                            icon: 'payments',
+                            badgeBg: colors.coinGreen,
+                            title: 'Toque',
+                            value: toqueCardRate,
+                            caption: 'CUP por USD · informal',
+                            tag: 'Manual'
+                        })
+                    ]
+                }),
+
+                // Actividad reciente
+                Text({ text: 'Actividad reciente', size: 14, weight: 600, color: colors.text }),
                 Container({
-                    padding: 16,
+                    padding: 12,
                     borderRadius: 20,
-                    bgColor: colors.surface,
+                    bgColor: colors.card,
                     border: '1px solid ' + colors.border,
                     child: Column({
-                        gap: 8,
+                        gap: 12,
                         children: [
                             Row({
-                                justify: 'space-between',
+                                gap: 12,
+                                alignItems: 'center',
                                 children: [
-                                    Text({ text: 'Tasas en vivo', size: 14, weight: 600, color: colors.text }),
-                                    Button({
-                                        text: refreshing ? 'Actualizando…' : 'Actualizar',
-                                        variant: 'outlined',
-                                        textAlign: 'center',
-                                        onPress: async() => {
-                                            await refresh();
-                                            if (ratesModal) ratesModal.updateContent(buildRatesPanel());
-                                        }
+                                    Container({
+                                        width: 40,
+                                        height: 40,
+                                        borderRadius: 999,
+                                        bgColor: colors.chipBg,
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        child: Icon({ name: 'swap_horiz', size: 20, color: colors.text })
+                                    }),
+                                    Column({
+                                        flex: 1,
+                                        gap: 4,
+                                        children: [
+                                            Text({ text: pairTitle, size: 14, weight: 600, color: colors.text }),
+                                            Text({ text: updatedLabel, size: 12, color: colors.textSecondary })
+                                        ]
+                                    }),
+                                    Column({
+                                        alignItems: 'flex-end',
+                                        gap: 4,
+                                        children: [
+                                            Text({ text: resultText, size: 14, weight: 600, color: colors.successStrong, align: 'right' }),
+                                            Text({ text: sourceTag, size: 12, color: colors.textSecondary, align: 'right' })
+                                        ]
                                     })
                                 ]
                             }),
-                            Text({ text: statusText, size: 12, color: colors.textSecondary }),
-                            Text({ text: cupRatesText, size: 12, color: colors.textSecondary })
+                            Container({ height: 1, bgColor: colors.divider }),
+                            InfoRow({ label: 'Par', value: pairTitle }),
+                            InfoRow({ label: 'Fuente', value: sourceTag }),
+                            InfoRow({ label: 'Actualizado', value: updatedLabel })
                         ]
                     })
                 }),
@@ -591,7 +814,7 @@ export const HomeScreen = () => {
                     text: 'Tasas BCC en vivo · el toque es manual y no oficial.',
                     size: 12,
                     color: colors.textSecondary,
-                    align: 'center'
+                    align: 'left'
                 })
             ]
         })

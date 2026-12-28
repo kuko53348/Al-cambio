@@ -10,14 +10,11 @@ import { BACKGROUNDS, currentBackground, changeBackground } from '../database/ba
 
 export const PreferencesScreen = () => Container({
     flex: 1,
-    // Frosted glass that follows the theme: white mist in light mode, dark mist in dark mode
-    bgColor: colors.glass,
-    bgImage: `linear-gradient(180deg, rgba(11, 15, 12, 0.62) 0%, rgba(11, 15, 12, 0.76) 55%, rgba(11, 15, 12, 0.88) 100%), ${colors.glass.startsWith('rgba(255') ? 'url("./src/assets/backgrounds/light-bg.jpg")' : 'url("./src/assets/backgrounds/dark-bg.jpg")'}`,
-    backdropFilter: 'blur(24px)',
-    bgSize: 'cover',
-    bgPosition: 'center',
-    bgRepeat: 'no-repeat',
-    bgBlur: 8,
+    bgColor: colors.background,
+    bgImage: colors.doodleBackground,
+    bgRepeat: 'repeat',
+    bgSize: '380px auto',
+        bgBlur: 3,
     child: SettingsScreen({
         appName: APP_NAME,
         appVersion: APP_VERSION,

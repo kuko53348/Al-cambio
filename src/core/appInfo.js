@@ -4,7 +4,7 @@
 // repository (from --repo when the app was created), so the error report files
 // the issue in the right tracker.
 export const APP_NAME = 'Al cambio';
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '1.0.9';
 export const APP_REPO = 'kuko53348/Al-cambio';
 // The community group (one row above Appearance in Settings) and the license
 // line in About. Change them per project.

@@ -103,12 +103,40 @@ const fetchInternational = async() => {
   }
 };
 
+const fetchBccDirect = async() => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch('https://api.bc.gob.cu/v1/tasas-de-cambio/activas', {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return parseBcc(await response.json());
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 const fetchBcc = async() => {
-  const data = await httpGet(BCC_URL, {
-    headers: { Accept: 'application/json' },
-    timeout: 15000
-  });
-  return parseBcc(data);
+  try {
+    // 1) Proxy del mismo origen (run.sh / servidor propio): evita el CORS del BCC.
+    const data = await httpGet(BCC_URL, {
+      headers: { Accept: 'application/json' },
+      timeout: 15000
+    });
+    const parsed = parseBcc(data);
+    if (parsed) return parsed;
+    throw new Error('Respuesta BCC sin tasas');
+  } catch (proxyError) {
+    // 2) Sin proxy (app nativa): intento directo a la API oficial del BCC.
+    //    Si el entorno bloquea CORS, el error sube y se usa la internacional.
+    try {
+      return await fetchBccDirect();
+    } catch {
+      throw proxyError;
+    }
+  }
 };
 
 export const loadCachedRates = () => {

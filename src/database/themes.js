@@ -6,7 +6,7 @@
 // text, inputs, dialogs and every surface at once - no screen has to be
 // touched. Theme choice itself is handled by the framework and follows the
 // saved or system setting.
-import { palettes, registerPalette, getData, saveData, getTheme, applyPalette } from 'flet-box';
+import { palettes, registerPalette, getData, saveData, getTheme, applyPalette, setTheme } from 'flet-box';
 import { doodleBackgroundLight, doodleBackgroundDark } from './doodles.js';
 
 // Color theme: one entry per token, starting at the framework's own value.
@@ -15,9 +15,9 @@ import { doodleBackgroundLight, doodleBackgroundDark } from './doodles.js';
 // object is merged over palettes.light / dark.
 const themed = (base) => ({
   // Brand: the indigo of the app, worn by buttons, the active tab and links
-  primary: '#4f46e5',
+  primary: '#4f52e8',
   onPrimary: '#ffffff',
-  secondary: '#7c3aed',
+  secondary: '#6d5bf5',
   onSecondary: '#ffffff',
   // Text
   text: base.text,
@@ -43,12 +43,22 @@ export const colorTheme = {
   dark: themed(palettes.dark),
 };
 
-// Dark reads the brand as ink on black, so it gets the lifted indigo and the
-// dark ink on that fill (6.66:1 either way).
-colorTheme.dark.primary = '#818cf8';
-colorTheme.dark.onPrimary = '#09090b';
-colorTheme.dark.secondary = '#a78bfa';
-colorTheme.dark.onSecondary = '#09090b';
+// Dark: the near-black dashboard of the design reference. Brand stays indigo
+// (never a nearly-white primary) so buttons and active states read like the
+// mock; ink on it stays white.
+colorTheme.dark.primary = '#5b5ff2';
+colorTheme.dark.onPrimary = '#ffffff';
+colorTheme.dark.secondary = '#8b7cf8';
+colorTheme.dark.onSecondary = '#ffffff';
+colorTheme.dark.background = '#0a0a0d';
+colorTheme.dark.surface = '#16161c';
+colorTheme.dark.card = '#16161c';
+colorTheme.dark.border = 'rgba(255, 255, 255, 0.08)';
+colorTheme.dark.divider = 'rgba(255, 255, 255, 0.06)';
+colorTheme.dark.text = '#ffffff';
+colorTheme.dark.textSecondary = '#8e8e99';
+colorTheme.dark.textDisabled = '#55555f';
+colorTheme.dark.focusRing = '#7c80ff';
 
 // Welcome stage (RootScreen): it sits on its own photo with a dark overlay in
 // both modes, so its palette is the same in light and dark. Tokens live here
@@ -98,14 +108,32 @@ Object.assign(colorTheme.dark, glassTokens.dark);
 // Hero card (result / total): the blue-to-violet plate of the concept, with
 // white ink in both modes. Shared so no screen writes a gradient by hand.
 export const heroColors = {
-  heroFrom: '#2563eb',
-  heroTo: '#7c3aed',
+  heroFrom: '#4b55e8',
+  heroTo: '#6e5cf6',
   onHero: '#ffffff',
-  heroChip: 'rgba(255, 255, 255, 0.18)',
-  heroShadow: 'rgba(79, 70, 229, 0.28)'
+  onHeroSoft: 'rgba(255, 255, 255, 0.86)',
+  heroChip: 'rgba(255, 255, 255, 0.16)',
+  heroShadow: 'rgba(79, 82, 232, 0.35)'
 };
-Object.assign(colorTheme.light, heroColors);
-Object.assign(colorTheme.dark, heroColors);
+// Extra tokens used by the dashboard UI: chips, nav indicator, coin badges.
+const uiColors = {
+  chipBg: 'rgba(255, 255, 255, 0.06)',
+  successSoft: 'rgba(52, 211, 153, 0.16)',
+  navActiveBg: '#ffffff',
+  navActiveIcon: '#0a0a0d',
+  navInactive: '#8e8e99',
+  coinOrange: '#f7931a',
+  coinGreen: '#2ecc71',
+  coinBlue: '#627eea'
+};
+Object.assign(colorTheme.dark, heroColors, uiColors);
+Object.assign(colorTheme.light, heroColors, uiColors, {
+  chipBg: 'rgba(15, 23, 42, 0.05)',
+  successSoft: 'rgba(16, 185, 129, 0.12)',
+  navActiveBg: '#4f52e8',
+  navActiveIcon: '#ffffff',
+  navInactive: '#71717a'
+});
 
 // Doodle backgrounds (banks, money, wallets) per theme — WhatsApp/Telegram style.
 // Light theme uses a light green/gray doodle; dark theme uses a blue/green/gold doodle.
@@ -118,9 +146,8 @@ colorTheme.dark.doodleBackground = doodleBackgroundDark;
 colorTheme.light.doodleOpacity = '0.18';
 colorTheme.dark.doodleOpacity = '0.30';
 
-// The bottom bar is a glass layer over the page image; keep enough alpha for
-// the photo to read through while staying legible over light content.
-colorTheme.dark.background = '#090c0f';
+// Keep the dark page on the reference near-black.
+colorTheme.dark.background = '#0a0a0d';
 
 export const lightColors = { ...palettes.light, ...colorTheme.light };
 export const darkColors = { ...palettes.dark, ...colorTheme.dark };
@@ -230,4 +257,14 @@ export const resetColorTheme = () => {
 const savedOverrides = readOverrides();
 for (const mode of ['light', 'dark']) {
   registerPalette(mode, { ...BASE[mode], ...(savedOverrides[mode] || {}) });
+}
+
+// The app opens in the dark dashboard look until the reader picks otherwise
+// in Ajustes -> Tema.
+if (typeof window !== 'undefined') {
+  try {
+    if (!localStorage.getItem('fletbox-theme')) setTheme('dark');
+  } catch {
+    // Storage unavailable: the app still runs with the framework default.
+  }
 }
