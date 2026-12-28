@@ -83,3 +83,9 @@ findings back.
 | 2026-12-27T20:05:18.953Z | Al cambio | ✓ | — | — |
 | 2026-12-27T20:06:04.970Z | Al cambio | ✗ | syntax, types, ui | SYNTAX_ERROR, TYPE_ERROR, LOW_CONTRAST |
 | 2026-12-27T20:06:14.648Z | Al cambio | ✓ | — | — |
+| 2026-12-28T00:25:45.842Z | Al cambio | ✗ | lint, format, api, types, ui | NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP, TYPE_ERROR, OFF_SCALE_SPACING, RAW_COLOR |
+| 2026-12-28T00:25:50.312Z | Al cambio | ✗ | lint, format, api, types, ui | NO_FINAL_NL, FORMAT_NEEDED, UNKNOWN_PROP, TYPE_ERROR, OFF_SCALE_SPACING, RAW_COLOR |
+| 2026-12-28T00:26:17.851Z | Al cambio | ✗ | api, types, ui | UNKNOWN_PROP, TYPE_ERROR, OFF_SCALE_SPACING, RAW_COLOR |
+| 2026-12-28T00:26:27.952Z | Al cambio | ✗ | ui | OFF_SCALE_SPACING, RAW_COLOR |
+| 2026-12-28T00:26:43.299Z | Al cambio | ✓ | — | — |
+| 2026-12-28T00:26:53.839Z | Al cambio | ✓ | — | — |

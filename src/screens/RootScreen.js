@@ -19,7 +19,7 @@ const FeatureRow = ({ icon, title, body }) => Container({
     bgColor: colors.card,
     borderRadius: 16,
     border: '1px solid ' + colors.border,
-    padding: 10,
+    padding: 8,
     child: Row({
         gap: 12,
         children: [
@@ -211,7 +211,7 @@ export const RootScreen = () => {
                     Text({
                         text: 'Las tasas se consultan en vivo; el toque es manual.',
                         size: 12,
-                        color: 'rgba(255, 255, 255, 0.82)',
+                        color: colors.textSecondary,
                         align: 'center'
                     })
                 ]
@@ -237,7 +237,6 @@ export const RootScreen = () => {
                 overflow: 'auto',
                 gap: 16,
                 padding: isSmall ? '16px 16px 24px' : 16,
-                crossAxisAlignment: 'center',
                 children: [hero, card]
               })
             : Stack({
